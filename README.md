@@ -52,7 +52,7 @@
 
 公司或学校管理的 Mac 可能限制手动放行。更换临时签名构建后，macOS 也可能要求重新授权。 [Apple 的安装说明](https://support.apple.com/en-us/102445) · [Apple 的签名与权限说明](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/)
 
-安装本项目后，可在菜单栏点按「检查更新…」。更新列表和安装包均由本项目的 GitHub 仓库提供。使用旧包名 com.mrlihx.macshot.local 的用户需先手动安装一次新版。
+安装本项目后，可在菜单栏点按「检查更新…」。更新列表和安装包均由本项目的 GitHub 仓库提供。
 
 ### 安装上游原版
 
