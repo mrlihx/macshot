@@ -9,6 +9,7 @@ final class SelectionMoveModeTests: XCTestCase {
         "doubleClickToCopy": false,
         "openEditorAfterSelection": false,
         "beautifyEnabled": false,
+        "rememberLastTool": nil,
     ]
 
     private func makeOverlay() -> OverlayView {
@@ -85,10 +86,10 @@ final class SelectionMoveModeTests: XCTestCase {
         }
     }
 
-    func testLegacyToolPreferencesDoNotOverrideMoveMode() {
+    func testRememberedToolIsIgnoredWhenPreferenceIsOff() {
         withDefaults(settings.merging([
             "startCapturesInMoveMode": false,
-            "rememberLastTool": true,
+            "rememberLastTool": false,
             "lastUsedTool": AnnotationTool.pencil.rawValue,
         ]) { _, new in new }) {
             let view = makeOverlay()
@@ -99,6 +100,82 @@ final class SelectionMoveModeTests: XCTestCase {
 
             view.handleToolbarAction(.tool(.marker))
             XCTAssertEqual(UserDefaults.standard.integer(forKey: "lastUsedTool"), AnnotationTool.pencil.rawValue)
+        }
+    }
+
+    func testRememberedToolIsRestoredAfterResetAndInNewCapture() {
+        withDefaults(settings.merging(["rememberLastTool": true, "lastUsedTool": nil]) { _, new in new }) {
+            let view = makeOverlay()
+            XCTAssertFalse(view.toolHasOptionsRow)
+            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
+            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
+            XCTAssertFalse(view.toolHasOptionsRow)
+            view.reset()
+            view.applySelection(selection)
+            XCTAssertEqual(view.currentTool, .pencil)
+            XCTAssertTrue(view.toolHasOptionsRow)
+
+            let next = makeOverlay()
+            drag(next, from: NSPoint(x: 140, y: 120), to: NSPoint(x: 175, y: 145))
+            XCTAssertEqual(next.selectionRect, selection)
+            XCTAssertEqual(next.annotations.first?.tool, .pencil)
+        }
+    }
+
+    func testClickingSelectedToolAgainLetsYouMoveTheSelection() {
+        withDefaults(settings) {
+            let view = makeOverlay()
+            view.handleToolbarAction(.tool(.arrow), togglesSelectedTool: true)
+            view.handleToolbarAction(.tool(.arrow), togglesSelectedTool: true)
+            XCTAssertFalse(view.toolHasOptionsRow)
+            drag(view, from: NSPoint(x: 140, y: 120), to: NSPoint(x: 175, y: 145))
+            XCTAssertEqual(view.selectionRect, selection.offsetBy(dx: 35, dy: 25))
+            XCTAssertTrue(view.annotations.isEmpty)
+
+            view.handleToolbarAction(.tool(.arrow), togglesSelectedTool: true)
+            drag(view, from: NSPoint(x: 175, y: 145), to: NSPoint(x: 190, y: 160))
+            XCTAssertEqual(view.annotations.first?.tool, .arrow)
+        }
+    }
+
+    func testMovingTheSelectionCarriesTheDrawnStroke() throws {
+        try withDefaults(settings) {
+            let view = makeOverlay()
+            let start = NSPoint(x: 140, y: 120)
+            let end = NSPoint(x: 175, y: 145)
+            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
+            drag(view, from: start, to: end)
+            let stroke = try XCTUnwrap(view.annotations.first)
+            let originalPoints = try XCTUnwrap(stroke.points)
+            let originalStart = stroke.startPoint
+
+            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
+            drag(view, from: start, to: end)
+
+            XCTAssertEqual(view.selectionRect, selection.offsetBy(dx: 35, dy: 25))
+            XCTAssertEqual(stroke.startPoint, NSPoint(x: originalStart.x + 35, y: originalStart.y + 25))
+            XCTAssertEqual(stroke.points, originalPoints.map { NSPoint(x: $0.x + 35, y: $0.y + 25) })
+        }
+    }
+
+    func testRedoRestoresTheStrokeInTheMovedSelection() throws {
+        try withDefaults(settings) {
+            let view = makeOverlay()
+            let start = NSPoint(x: 140, y: 120)
+            let end = NSPoint(x: 175, y: 145)
+            view.handleToolbarAction(.tool(.arrow), togglesSelectedTool: true)
+            drag(view, from: start, to: end)
+            let original = try XCTUnwrap(view.annotations.first)
+            let originalStart = original.startPoint
+            let originalEnd = original.endPoint
+            view.undo()
+            view.handleToolbarAction(.tool(.arrow), togglesSelectedTool: true)
+            drag(view, from: start, to: end)
+            view.redo()
+
+            let arrow = try XCTUnwrap(view.annotations.first)
+            XCTAssertEqual(arrow.startPoint, NSPoint(x: originalStart.x + 35, y: originalStart.y + 25))
+            XCTAssertEqual(arrow.endPoint, NSPoint(x: originalEnd.x + 35, y: originalEnd.y + 25))
         }
     }
 

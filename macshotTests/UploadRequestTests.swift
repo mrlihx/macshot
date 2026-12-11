@@ -120,7 +120,7 @@ final class UploadRequestTests: XCTestCase {
                                                      publicDirectory: "https://cdn.example/files")
         let filename = "截图 01#?.png"
         let request = target.request(filename: filename, contentType: "image/png",
-                                     credentials: KeychainCredentials(id: "alice", secret: "p:ass"))
+                                     credentials: LocalCredentials(id: "alice", secret: "p:ass"))
         let bytes = Data("image bytes".utf8)
         let body = try PreparedUploadBody(payload: .data(bytes))
         respond { request, payload in

@@ -1,15 +1,15 @@
 import CryptoKit
 import Foundation
 
-typealias TranslationCredentials = KeychainCredentials
+typealias TranslationCredentials = LocalCredentials
 
-extension KeychainCredentials {
+extension LocalCredentials {
     static func load(for provider: TranslationProvider) throws -> Self? {
-        try load(service: "translation", account: provider.rawValue)
+        try load(store: .translation, account: provider.rawValue)
     }
 
     static func save(_ credentials: Self?, for provider: TranslationProvider) throws {
-        try save(credentials, service: "translation", account: provider.rawValue)
+        try save(credentials, store: .translation, account: provider.rawValue)
     }
 }
 

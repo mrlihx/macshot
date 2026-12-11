@@ -5,15 +5,14 @@ import UniformTypeIdentifiers
 enum WebDAVUploader {
     static let directoryKey = "webdavDirectoryURL"
     static let publicURLKey = "webdavPublicURL"
-    private static let credentialService = "uploads"
     private static let credentialAccount = "webdav"
 
-    static func credentials() throws -> KeychainCredentials? {
-        try KeychainCredentials.load(service: credentialService, account: credentialAccount)
+    static func credentials() throws -> LocalCredentials? {
+        try LocalCredentials.load(store: .uploads, account: credentialAccount)
     }
 
-    static func saveCredentials(_ credentials: KeychainCredentials?) throws {
-        try KeychainCredentials.save(credentials, service: credentialService, account: credentialAccount)
+    static func saveCredentials(_ credentials: LocalCredentials?) throws {
+        try LocalCredentials.save(credentials, store: .uploads, account: credentialAccount)
     }
 
     struct Destination {
@@ -35,7 +34,7 @@ enum WebDAVUploader {
             return url
         }
 
-        func request(filename: String, contentType: String, credentials: KeychainCredentials?) -> URLRequest {
+        func request(filename: String, contentType: String, credentials: LocalCredentials?) -> URLRequest {
             var request = URLRequest(url: directory.appendingPathComponent(filename), timeoutInterval: 60)
             request.httpMethod = "PUT"
             request.setValue(contentType, forHTTPHeaderField: "Content-Type")
@@ -55,7 +54,7 @@ enum WebDAVUploader {
 
     struct Configuration {
         let destination: Destination
-        let credentials: KeychainCredentials?
+        let credentials: LocalCredentials?
     }
 
     static func configuration() throws -> Configuration {

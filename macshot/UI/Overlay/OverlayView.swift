@@ -167,7 +167,17 @@ class OverlayView: NSView {
         case selected
     }
 
-    private(set) var state: State = .idle
+    private(set) var state: State = .idle {
+        didSet {
+            guard state == .selected, !isEditorMode, hasChosenCaptureTool == nil else { return }
+            hasChosenCaptureTool = false
+            if Self.remembersLastCaptureTool,
+               let raw = UserDefaults.standard.object(forKey: "lastUsedTool") as? Int,
+               let tool = AnnotationTool(rawValue: raw) {
+                activateTool(tool)
+            }
+        }
+    }
 
     // Zoom — the capture overlay no longer zooms (scroll/pinch zoom was
     // removed). These remain fixed at the identity values so the shared
@@ -275,9 +285,15 @@ class OverlayView: NSView {
         ]
         return Dictionary(uniqueKeysWithValues: handlers.map { ($0.tool, $0) })
     }()
-    private var hasChosenCaptureTool = false
+    static let rememberLastCaptureToolKey = "rememberLastTool"
+    static var remembersLastCaptureTool: Bool {
+        UserDefaults.standard.bool(forKey: rememberLastCaptureToolKey)
+    }
+
+    // nil 表示新截图尚未初始化工具，false 表示当前没有选中工具。
+    private var hasChosenCaptureTool: Bool?
     private var startsInSelectionMoveMode: Bool {
-        !hasChosenCaptureTool && !isEditorMode && !isRecording && !isScrollCapturing
+        hasChosenCaptureTool != true && !isEditorMode && !isRecording && !isScrollCapturing
     }
 
     var currentTool: AnnotationTool = .arrow {
@@ -1988,15 +2004,20 @@ class OverlayView: NSView {
                         for annotation in selectedAnnotations {
                             annotation.draw(in: context)
                         }
-                    } else if drawingHighlightPreview {
-                        // Drawing a NEW highlight: draw only pre-dim effects here.
-                        // The live union dim and all annotation borders are drawn
-                        // below in final render order so existing highlight borders
-                        // do not appear thinner while dragging.
+                    } else if drawingHighlightPreview || isDraggingSelection || isToolbarMoveDragActive
+                        || (isResizingSelection && spaceRepositioning) {
+                        // 标注随选区拖动时直接绘制，避免每帧重建全屏位图。
                         context.saveGraphicsState()
                         applyCanvasTransform(to: context)
                         for annotation in annotations where annotation.tool == .pixelate {
                             annotation.draw(in: context)
+                        }
+                        // 新聚光标注的遮罩和边框在下方与预览一起绘制。
+                        if !drawingHighlightPreview {
+                            Annotation.drawHighlightDim(for: annotations, in: highlightDimBounds)
+                            for annotation in annotations where annotation.tool != .pixelate {
+                                annotation.draw(in: context)
+                            }
                         }
                     } else {
                         let layer = annotationLayerImage()
@@ -5612,7 +5633,9 @@ class OverlayView: NSView {
             bottomStripView?.updateState(from: bottomButtons)
         } else {
             bottomStripView?.setButtons(bottomButtons)
-            bottomStripView?.onClick = { [weak self] action in self?.handleToolbarAction(action) }
+            bottomStripView?.onClick = { [weak self] action in
+                self?.handleToolbarAction(action, togglesSelectedTool: true)
+            }
             bottomStripView?.onRightClick = { [weak self] action, view in
                 self?.handleToolbarButtonRightClick(action, anchorView: view)
             }
@@ -6927,7 +6950,7 @@ class OverlayView: NSView {
                 let previousRect = selectionRect
                 var moved = selectionRect
                 moved.origin = NSPoint(x: point.x - dragOffset.x, y: point.y - dragOffset.y)
-                selectionRect = boundarySnappedMovedRect(moved, modifiers: event.modifierFlags)
+                moveSelection(to: moved, modifiers: event.modifierFlags)
                 if selectionIsWindowSnap && selectionRect != previousRect {
                     selectionIsWindowSnap = false
                     snappedWindowID = nil
@@ -6944,7 +6967,7 @@ class OverlayView: NSView {
                     var moved = selectionRect
                     moved.origin.x += dx
                     moved.origin.y += dy
-                    selectionRect = boundarySnappedMovedRect(moved, modifiers: event.modifierFlags)
+                    moveSelection(to: moved, modifiers: event.modifierFlags)
                     spaceRepositionLast = point
                 } else {
                     resizeSelection(to: point, modifiers: event.modifierFlags)
@@ -7890,6 +7913,62 @@ class OverlayView: NSView {
         return rect.offsetBy(dx: dx, dy: dy)
     }
 
+    private func moveSelection(to proposedRect: NSRect, modifiers: NSEvent.ModifierFlags) {
+        let moved = boundarySnappedMovedRect(proposedRect, modifiers: modifiers)
+        let dx = moved.minX - selectionRect.minX
+        let dy = moved.minY - selectionRect.minY
+        guard dx != 0 || dy != 0 else { return }
+        selectionRect = moved
+
+        let image = captureSourceImage ?? screenshotImage
+        var movedAnnotations = Set<ObjectIdentifier>()
+        func moveAnnotation(_ annotation: Annotation, source: NSImage?) {
+            guard movedAnnotations.insert(ObjectIdentifier(annotation)).inserted else { return }
+            annotation.move(dx: dx, dy: dy)
+            if let sourceRect = annotation.loupeSourceRect {
+                annotation.loupeSourceRect = sourceRect.offsetBy(dx: dx, dy: dy)
+            }
+
+            if annotation.tool == .pixelate || annotation.tool == .blur || annotation.tool == .loupe {
+                annotation.sourceImage = source
+                annotation.sourceImageBounds = captureDrawRect
+                annotation.bakedBlurNSImage = nil
+                if annotation.tool == .loupe {
+                    annotation.bakeLoupe()
+                } else {
+                    annotation.bakePixelate()
+                }
+            }
+        }
+
+        for annotation in annotations {
+            moveAnnotation(annotation, source: image)
+        }
+        // 历史里的对象与当前标注可能是同一引用，只平移一次。
+        for entry in undoStack + redoStack {
+            switch entry {
+            case .added(let annotation), .deleted(let annotation, _):
+                moveAnnotation(annotation, source: image)
+            case .propertyChange(let annotation, let snapshot):
+                moveAnnotation(annotation, source: image)
+                moveAnnotation(snapshot, source: image)
+            case .imageTransform(let previousImage, _, let snapshots):
+                for (annotation, snapshot) in snapshots {
+                    moveAnnotation(annotation, source: image)
+                    moveAnnotation(snapshot, source: previousImage)
+                }
+            case .measureCalibration(_, let snapshots), .annotationsChange(let snapshots):
+                for (annotation, snapshot) in snapshots {
+                    moveAnnotation(annotation, source: image)
+                    moveAnnotation(snapshot, source: image)
+                }
+            }
+        }
+        cachedAnnotationLayer = nil
+        cachedAnnotationLayerExcludingSelected = nil
+        cachedCompositedImage = nil
+    }
+
     /// Snap the moving corner of an in-progress rubber-band selection to nearby
     /// image edges (the anchor corner stays fixed). Returns the adjusted point
     /// and updates the snap-guide feedback.
@@ -8215,7 +8294,7 @@ class OverlayView: NSView {
         moved.origin = NSPoint(
             x: point.x - keyboardMoveSelectionOffset.x,
             y: point.y - keyboardMoveSelectionOffset.y)
-        selectionRect = boundarySnappedMovedRect(moved, modifiers: modifiers)
+        moveSelection(to: moved, modifiers: modifiers)
         if webcamSetupPreview != nil { repositionWebcamSetupPreview() }
         updateResolutionBox()
         repositionToolbars()
@@ -8706,16 +8785,31 @@ class OverlayView: NSView {
         }
     }
 
-    func handleToolbarAction(_ action: ToolbarButtonAction, mousePoint: NSPoint = .zero) {
+    private func activateTool(_ tool: AnnotationTool) {
+        currentTool = tool
+        if tool == .stamp && currentStampImage == nil {
+            let emoji = StampEmojis.common[0]
+            currentStampImage = StampEmojis.renderEmoji(emoji)
+            currentStampEmoji = emoji
+        }
+    }
+
+    func handleToolbarAction(_ action: ToolbarButtonAction, mousePoint: NSPoint = .zero,
+                             togglesSelectedTool: Bool = false) {
         switch action {
         case .tool(let tool):
             commitTextFieldIfNeeded()
-            showBeautifyInOptionsRow = false  // switch back to tool options
-            currentTool = tool
-            // Auto-select first emoji when switching to stamp tool with nothing selected
-            if tool == .stamp && currentStampImage == nil {
-                currentStampImage = StampEmojis.renderEmoji(StampEmojis.common[0])
-                currentStampEmoji = StampEmojis.common[0]
+            let deselect = togglesSelectedTool && !isEditorMode && !showBeautifyInOptionsRow
+                && hasChosenCaptureTool == true && currentTool == tool
+            showBeautifyInOptionsRow = false
+            if deselect {
+                currentTool = .arrow
+                hasChosenCaptureTool = false
+            } else {
+                activateTool(tool)
+                if !isEditorMode && Self.remembersLastCaptureTool {
+                    UserDefaults.standard.set(tool.rawValue, forKey: "lastUsedTool")
+                }
             }
             needsDisplay = true
         case .loupe:
@@ -8773,7 +8867,7 @@ class OverlayView: NSView {
                 var moved = selectionRect
                 moved.origin = NSPoint(x: point.x - offset.x, y: point.y - offset.y)
                 // Snap the moved selection to nearby image edges (Option bypasses).
-                selectionRect = boundarySnappedMovedRect(moved, modifiers: event.modifierFlags)
+                moveSelection(to: moved, modifiers: event.modifierFlags)
                 if hasWebcam { repositionWebcamSetupPreview() }
                 updateResolutionBox()  // track the box live during the move drag
                 repositionToolbars()
@@ -10835,7 +10929,7 @@ class OverlayView: NSView {
         redoStack.removeAll()
         currentAnnotation = nil
         currentTool = .arrow
-        hasChosenCaptureTool = false
+        hasChosenCaptureTool = nil
         isDraggingSelection = false
         numberCounter = 0
         showToolbars = false

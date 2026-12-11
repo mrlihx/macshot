@@ -60,6 +60,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     private var ocrActionPopup: NSPopUpButton!
     private var pinPlacementPopup: NSPopUpButton!
     private var copySoundCheckbox: NSButton!
+    private var rememberToolCheckbox: NSButton!
     // rememberSelectionCheckbox removed — selection is always saved for "Capture Last Area"
     private var thumbnailCheckbox: NSButton!
     private var thumbnailAutoDismissStepper: NSStepper!
@@ -832,6 +833,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         // Checkboxes
         openEditorAfterSelectionCheckbox = NSButton(checkboxWithTitle: L("Open in Editor right after selection"), target: self, action: #selector(openEditorAfterSelectionChanged(_:)))
         copySoundCheckbox = NSButton(checkboxWithTitle: L("Play sound on capture"), target: self, action: #selector(copySoundChanged(_:)))
+        rememberToolCheckbox = NSButton(checkboxWithTitle: L("Remember last selected tool"), target: self, action: #selector(rememberToolChanged(_:)))
         thumbnailCheckbox = NSButton(checkboxWithTitle: L("Show floating thumbnail after capture"), target: self, action: #selector(thumbnailChanged(_:)))
         snapGuidesCheckbox = NSButton(checkboxWithTitle: L("Show snap alignment guides"), target: self, action: #selector(snapGuidesChanged(_:)))
         boundarySnapCheckbox = NSButton(checkboxWithTitle: L("Snap selection edges to image boundaries"), target: self, action: #selector(boundarySnapChanged(_:)))
@@ -857,7 +859,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         filenameTemplatePreview.textColor = .secondaryLabelColor
         filenameTemplatePreview.lineBreakMode = .byTruncatingMiddle
 
-        for cb in [openEditorAfterSelectionCheckbox!, copySoundCheckbox!, thumbnailCheckbox!] {
+        for cb in [openEditorAfterSelectionCheckbox!, copySoundCheckbox!, rememberToolCheckbox!, thumbnailCheckbox!] {
             stack.addArrangedSubview(indented(cb))
             stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
         }
@@ -2627,7 +2629,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
             guard !account.contains(":"), !account.isEmpty || password.isEmpty else {
                 throw URLError(.userAuthenticationRequired)
             }
-            try WebDAVUploader.saveCredentials(account.isEmpty ? nil : KeychainCredentials(id: account, secret: password))
+            try WebDAVUploader.saveCredentials(account.isEmpty ? nil : LocalCredentials(id: account, secret: password))
             UserDefaults.standard.set(directory, forKey: WebDAVUploader.directoryKey)
             UserDefaults.standard.set(publicURL, forKey: WebDAVUploader.publicURLKey)
             webdavStatusLabel.stringValue = L("Done")
@@ -2991,8 +2993,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         let copySound = UserDefaults.standard.object(forKey: "playCopySound") as? Bool ?? true
         copySoundCheckbox.state = copySound ? .on : .off
 
-        // rememberSelectionCheckbox removed
-
+        rememberToolCheckbox.state = OverlayView.remembersLastCaptureTool ? .on : .off
 
         let thumbnail = UserDefaults.standard.object(forKey: "showFloatingThumbnail") as? Bool ?? true
         thumbnailCheckbox.state = thumbnail ? .on : .off
@@ -3208,6 +3209,9 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     }
     @objc private func copySoundChanged(_ sender: NSButton) {
         UserDefaults.standard.set(sender.state == .on, forKey: "playCopySound")
+    }
+    @objc private func rememberToolChanged(_ sender: NSButton) {
+        UserDefaults.standard.set(sender.state == .on, forKey: OverlayView.rememberLastCaptureToolKey)
     }
     @objc private func thumbnailChanged(_ sender: NSButton) {
         UserDefaults.standard.set(sender.state == .on, forKey: "showFloatingThumbnail")
