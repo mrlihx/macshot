@@ -1,8 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
-  <channel>
-    <title>macshot</title>
-    <link>https://raw.githubusercontent.com/mrlihx/macshot/main/appcast.xml</link>
-    <description>macshot updates</description>
-  </channel>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>macshot</title>
+        <link>https://raw.githubusercontent.com/mrlihx/macshot/main/appcast.xml</link>
+        <description>macshot updates</description>
+        <item>
+            <title>4.5.0</title>
+            <pubDate>Fri, 11 Dec 2026 15:01:29 +0800</pubDate>
+            <sparkle:version>120</sparkle:version>
+            <sparkle:shortVersionString>4.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/mrlihx/macshot/releases/download/v4.5.0/MacShot-4.5.0.dmg" length="10718061" type="application/octet-stream" sparkle:edSignature="X8SHjyaA9A1L183H4mmTtrIoAsshKIc8oFPYLcgTJvq7/5B5Sg/dKyRAgC0wYhUyRwO/bAsVEE02i/WiCvdECg=="/>
+        </item>
+    </channel>
 </rss>
