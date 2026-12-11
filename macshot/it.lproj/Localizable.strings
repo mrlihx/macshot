@@ -375,7 +375,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Funziona con AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 e altri servizi S3-compatibili. Supporta immagini e video.";
 "Configure S3 in Preferences" = "Configura S3 nelle Preferenze";
 "Sign in to Google Drive in Preferences" = "Accedi a Google Drive nelle Preferenze";
-"Video upload requires Google Drive or S3" = "Il caricamento video richiede Google Drive o S3";
+"Video upload requires Google Drive or S3" = "Il caricamento video richiede Google Drive o S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -908,3 +908,11 @@
 "Return to stack when editor closes" = "Torna nella pila alla chiusura dell’editor";
 "  Click on preview:" = "  Clic sull’anteprima:";
 "  When opened in Editor:" = "  All’apertura nell’editor:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Richiedi accesso all’API…";
+"Toolbar Order" = "Ordine della barra degli strumenti";
+"Maintained by" = "A cura di";
+"Password:" = "Password:";
+"Only local upload records are cleared." = "Vengono cancellati solo i record di caricamento locali.";

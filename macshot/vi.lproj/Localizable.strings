@@ -391,7 +391,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Hoạt động với AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 và các dịch vụ tương thích S3 khác. Hỗ trợ ảnh và video.";
 "Configure S3 in Preferences" = "Cấu hình S3 trong Tùy chọn";
 "Sign in to Google Drive in Preferences" = "Đăng nhập Google Drive trong Tùy chọn";
-"Video upload requires Google Drive or S3" = "Tải video lên yêu cầu Google Drive hoặc S3";
+"Video upload requires Google Drive or S3" = "Tải video lên yêu cầu Google Drive hoặc S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -925,3 +925,11 @@
 "Return to stack when editor closes" = "Trở lại ngăn xếp khi đóng trình chỉnh sửa";
 "  Click on preview:" = "  Nhấp vào bản xem trước:";
 "  When opened in Editor:" = "  Khi mở trong trình chỉnh sửa:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Đăng ký quyền truy cập API…";
+"Toolbar Order" = "Thứ tự các nút công cụ";
+"Maintained by" = "Người duy trì";
+"Password:" = "Mật khẩu:";
+"Only local upload records are cleared." = "Chỉ xóa lịch sử tải lên trên thiết bị.";

@@ -391,7 +391,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "ใช้งานได้กับ AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 และบริการอื่นที่เข้ากันได้กับ S3 รองรับรูปภาพและวิดีโอ";
 "Configure S3 in Preferences" = "ตั้งค่า S3 ในการตั้งค่า";
 "Sign in to Google Drive in Preferences" = "ลงชื่อเข้าใช้ Google Drive ในการตั้งค่า";
-"Video upload requires Google Drive or S3" = "การอัปโหลดวิดีโอต้องใช้ Google Drive หรือ S3";
+"Video upload requires Google Drive or S3" = "การอัปโหลดวิดีโอต้องใช้ Google Drive หรือ S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -925,3 +925,11 @@
 "Return to stack when editor closes" = "กลับเข้ากองเมื่อปิดตัวแก้ไข";
 "  Click on preview:" = "  คลิกที่ภาพตัวอย่าง:";
 "  When opened in Editor:" = "  เมื่อเปิดในตัวแก้ไข:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "สมัครใช้งาน API…";
+"Toolbar Order" = "ลำดับแถบเครื่องมือ";
+"Maintained by" = "ดูแลโดย";
+"Password:" = "รหัสผ่าน:";
+"Only local upload records are cleared." = "ล้างเฉพาะประวัติการอัปโหลดในเครื่อง";

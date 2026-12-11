@@ -390,7 +390,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Fungerar med AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 och andra S3-kompatibla tj\U00E4nster. St\U00F6der bilder och videor.";
 "Configure S3 in Preferences" = "Konfigurera S3 i Inst\U00E4llningar";
 "Sign in to Google Drive in Preferences" = "Logga in p\U00E5 Google Drive i Inst\U00E4llningar";
-"Video upload requires Google Drive or S3" = "Videouppladdning kr\U00E4ver Google Drive eller S3";
+"Video upload requires Google Drive or S3" = "Videouppladdning kr\U00E4ver Google Drive eller S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -923,3 +923,11 @@
 "Return to stack when editor closes" = "Tillbaka till stapeln när redigeraren stängs";
 "  Click on preview:" = "  Klick på förhandsvisning:";
 "  When opened in Editor:" = "  När den öppnas i redigeraren:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Ansök om API-åtkomst…";
+"Toolbar Order" = "Ordning i verktygsfältet";
+"Maintained by" = "Underhålls av";
+"Password:" = "Lösenord:";
+"Only local upload records are cleared." = "Bara lokala uppladdningsposter rensas.";

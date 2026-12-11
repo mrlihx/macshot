@@ -390,7 +390,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Toimii AWS S3:n, Cloudflare R2:n, MinIO:n, DigitalOcean Spacesin, Backblaze B2:n ja muiden S3-yhteensopivien palveluiden kanssa. Tukee kuvia ja videoita.";
 "Configure S3 in Preferences" = "Määritä S3 asetuksissa";
 "Sign in to Google Drive in Preferences" = "Kirjaudu Google Driveen asetuksissa";
-"Video upload requires Google Drive or S3" = "Videon lataus vaatii Google Driven tai S3:n";
+"Video upload requires Google Drive or S3" = "Videon lataus vaatii Google Driven tai S3 / WebDAV:n";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -923,3 +923,11 @@
 "Return to stack when editor closes" = "Palauta pinoon, kun editori suljetaan";
 "  Click on preview:" = "  Esikatselun napsautus:";
 "  When opened in Editor:" = "  Kun avataan editorissa:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Hae API-käyttöoikeutta…";
+"Toolbar Order" = "Työkalurivin järjestys";
+"Maintained by" = "Ylläpitäjä";
+"Password:" = "Salasana:";
+"Only local upload records are cleared." = "Vain paikalliset lähetystiedot tyhjennetään.";

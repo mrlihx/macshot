@@ -379,12 +379,12 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos.";
 "Configure S3 in Preferences" = "Configure S3 in Preferences";
 "Sign in to Google Drive in Preferences" = "Sign in to Google Drive in Preferences";
-"Video upload requires Google Drive or S3" = "Video upload requires Google Drive or S3";
+"Video upload requires Google Drive or S3" = "Video upload requires Google Drive or S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
 "Version %@ (%@)" = "Version %@ (%@)";
-"Made by" = "Made by";
+"Made by" = "Original developer";
 "Licensed under the GPLv3" = "Licensed under the GPLv3";
 "A free, open-source screenshot & screen recording tool for macOS.\nFully native, built with Swift and AppKit." = "A free, open-source screenshot & screen recording tool for macOS.\nFully native, built with Swift and AppKit.";
 
@@ -926,3 +926,11 @@
 "The project's image could not be read." = "The project's image could not be read.";
 "This line is %d px long. How long is it in real life?" = "This line is %d px long. How long is it in real life?";
 "e.g. 90 mm or 3 1/2 in" = "e.g. 90 mm or 3 1/2 in";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Apply for API Access…";
+"Toolbar Order" = "Toolbar Order";
+"Maintained by" = "Maintained by";
+"Password:" = "Password:";
+"Only local upload records are cleared." = "Only local upload records are cleared.";

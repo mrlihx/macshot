@@ -61,6 +61,21 @@ comparing every stored property of a value at once.
 - [ ] Doesn't break existing behavior
 - [ ] Commit message describes *what* and *why*
 
+## 发布本项目的更新
+
+1. 构建 Release 版，保持应用的 Bundle ID 和 Sparkle 公钥一致。每次发布都递增构建号（`CURRENT_PROJECT_VERSION`）。最低系统版本和构建号会从 DMG 内的应用读取。
+2. 将新的 DMG 和当前 `appcast.xml` 放入单独的发布暂存目录。用 Sparkle 的 `generate_appcast` 签名并更新列表。以下示例使用本机钥匙串中的 `mrlihx/macshot` 签名密钥，将标签替换为本次实际版本。
+
+   ```sh
+   generate_appcast --account mrlihx/macshot --maximum-deltas 0 \
+     --download-url-prefix "https://github.com/mrlihx/macshot/releases/download/v4.5.1/" \
+     ./release-staging
+   ```
+
+3. 将生成更新列表时使用的同一个 DMG 上传到对应的 GitHub Release，再将生成的 `appcast.xml` 提交到本仓库的 `main` 分支。若发布测试版，生成列表时加上 `--channel beta`，并在 GitHub 上标记为预发行版。
+
+Sparkle 签名用于验证更新文件。私钥保存在发布者的 macOS 钥匙串中，仓库只包含公钥。请使用同一密钥发布后续版本。
+
 ## Questions?
 
 Open an issue or start a discussion.

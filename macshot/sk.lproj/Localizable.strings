@@ -395,7 +395,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Funguje s AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 a ďalšími S3-compatible službami. Podporuje obrázky a videa.";
 "Configure S3 in Preferences" = "Nastaviť S3 v Predvoľbách";
 "Sign in to Google Drive in Preferences" = "Prihláste sa do Google Drive v Predvoľbách";
-"Video upload requires Google Drive or S3" = "Nahrávanie videa vyžaduje Google Drive alebo S3";
+"Video upload requires Google Drive or S3" = "Nahrávanie videa vyžaduje Google Drive alebo S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "Vrátiť do zásobníka po zatvorení editora";
 "  Click on preview:" = "  Kliknutie na náhľad:";
 "  When opened in Editor:" = "  Pri otvorení v editore:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Požiadať o prístup k API…";
+"Toolbar Order" = "Poradie nástrojov";
+"Maintained by" = "Správca";
+"Password:" = "Heslo:";
+"Only local upload records are cleared." = "Vymažú sa iba miestne záznamy o nahrávaní.";

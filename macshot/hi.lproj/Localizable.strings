@@ -394,7 +394,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, और अन्य S3-संगत सेवाओं के साथ काम करता है। चित्र और वीडियो समर्थित हैं।";
 "Configure S3 in Preferences" = "प्राथमिकताओं में S3 कॉन्फ़िगर करें";
 "Sign in to Google Drive in Preferences" = "प्राथमिकताओं में Google Drive से साइन इन करें";
-"Video upload requires Google Drive or S3" = "वीडियो अपलोड के लिए Google Drive या S3 आवश्यक है";
+"Video upload requires Google Drive or S3" = "वीडियो अपलोड के लिए Google Drive या S3 / WebDAV आवश्यक है";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -929,3 +929,11 @@
 "Return to stack when editor closes" = "एडिटर बंद होने पर स्टैक में लौटाएँ";
 "  Click on preview:" = "  पूर्वावलोकन पर क्लिक:";
 "  When opened in Editor:" = "  एडिटर में खोलने पर:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "API एक्सेस के लिए आवेदन करें…";
+"Toolbar Order" = "टूलबार का क्रम";
+"Maintained by" = "रखरखाव";
+"Password:" = "पासवर्ड:";
+"Only local upload records are cleared." = "केवल स्थानीय अपलोड रिकॉर्ड मिटाए जाएँगे।";

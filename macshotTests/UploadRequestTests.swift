@@ -61,7 +61,7 @@ final class UploadRequestTests: XCTestCase {
     private func s3(pathPrefix: String = "folder+name") -> S3Uploader {
         S3Uploader(session: session, config: .init(endpoint: "https://upload.example:9443/proxy path", region: "us-east-1",
             bucket: "shots", accessKeyID: "fixture-key", secretAccessKey: "fixture-secret",
-            publicURLBase: "https://cdn.example", pathPrefix: pathPrefix, publicRead: true))
+            publicURLBase: "https://cdn.example", pathPrefix: pathPrefix, publicRead: true), defaults: defaults)
     }
     private func drive(expired: Bool = false) throws -> GoogleDriveUploader {
         let tokens = directory.appendingPathComponent("tokens.json")
@@ -82,6 +82,73 @@ final class UploadRequestTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testWebDAVHistoryPreservesLegacyUploadsAndShowsNewestFirst() {
+        let legacyLink = "https://imgbb.example/old"
+        let deleteURL = "https://imgbb.example/delete-old"
+        defaults.set([["link": legacyLink, "deleteURL": deleteURL]], forKey: "imgbbUploads")
+        let image = UploadHistory.Entry(provider: .webdav, link: "https://nas.example/shot.png", deleteURL: nil)
+        let video = UploadHistory.Entry(provider: .webdav, link: "https://nas.example/clip.mp4", deleteURL: nil)
+
+        UploadHistory.record(image, in: defaults)
+        UploadHistory.record(video, in: defaults)
+
+        XCTAssertEqual(UploadHistory.entries(in: defaults), [
+            video, image, .init(provider: .imgbb, link: legacyLink, deleteURL: deleteURL),
+        ])
+        XCTAssertEqual(defaults.array(forKey: "imgbbUploads") as? [[String: String]],
+                       [["link": legacyLink, "deleteURL": deleteURL]])
+    }
+
+    @MainActor
+    func testClearingHistoryRemovesLegacyAndCurrentEntries() {
+        defaults.set([["link": "https://imgbb.example/old"]], forKey: "imgbbUploads")
+        UploadHistory.record(.init(provider: .webdav, link: "https://nas.example/shot.png", deleteURL: nil), in: defaults)
+        UploadHistory.clear(in: defaults)
+
+        XCTAssertTrue(UploadHistory.entries(in: defaults).isEmpty)
+        XCTAssertNil(defaults.object(forKey: "imgbbUploads"))
+        XCTAssertNil(defaults.object(forKey: UploadHistory.defaultsKey))
+
+        let next = UploadHistory.Entry(provider: .s3, link: "https://s3.example/next.png", deleteURL: nil)
+        UploadHistory.record(next, in: defaults)
+        XCTAssertEqual(UploadHistory.entries(in: defaults), [next])
+    }
+
+    func testWebDAVUploadsAnEncodedPathAndReturnsThePublicLink() async throws {
+        let target = try WebDAVUploader.Destination(directory: "https://dav.example/base%20dir/",
+                                                     publicDirectory: "https://cdn.example/files")
+        let filename = "截图 01#?.png"
+        let request = target.request(filename: filename, contentType: "image/png",
+                                     credentials: KeychainCredentials(id: "alice", secret: "p:ass"))
+        let bytes = Data("image bytes".utf8)
+        let body = try PreparedUploadBody(payload: .data(bytes))
+        respond { request, payload in
+            XCTAssertEqual(payload, bytes)
+            XCTAssertEqual(request.httpMethod, "PUT")
+            XCTAssertEqual(request.url?.absoluteString, "https://dav.example/base%20dir/%E6%88%AA%E5%9B%BE%2001%23%3F.png")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "image/png")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Basic YWxpY2U6cDphc3M=")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+            return .init(status: 201, body: Data())
+        }
+        let (_, response) = try await UploadTransport.upload(session: session, request: request, body: body,
+                                                              progress: nil, followsRedirects: false)
+        XCTAssertEqual(response.statusCode, 201)
+        XCTAssertEqual(target.link(for: filename), "https://cdn.example/files/%E6%88%AA%E5%9B%BE%2001%23%3F.png")
+    }
+
+    func testWebDAVRejectsCredentialsInURLsAndKeepsAnonymousEndpointLinks() throws {
+        XCTAssertThrowsError(try WebDAVUploader.Destination(directory: "https://alice:secret@dav.example/upload",
+                                                            publicDirectory: ""))
+        XCTAssertThrowsError(try WebDAVUploader.Destination(directory: "https://dav.example/upload",
+                                                            publicDirectory: "file:///tmp"))
+        let target = try WebDAVUploader.Destination(directory: "http://nas.local/recordings", publicDirectory: "")
+        XCTAssertNil(target.request(filename: "clip.mp4", contentType: "video/mp4",
+                                    credentials: nil).value(forHTTPHeaderField: "Authorization"))
+        XCTAssertEqual(target.link(for: "clip.mp4"), "http://nas.local/recordings/clip.mp4")
+    }
+
     func testS3SignsTheExactBodyAndEscapedProxyPath() async throws {
         let data = Data("owned bytes".utf8)
         let received = expectation(description: "S3 request")
@@ -99,7 +166,21 @@ final class UploadRequestTests: XCTestCase {
         }
         let link = try await upload(s3(), .data(data), name: "a+b%?.mp4")
         XCTAssertEqual(link, "https://cdn.example/folder%2Bname/a%2Bb%25%3F.mp4")
+        let records = await UploadHistory.entries(in: defaults)
+        XCTAssertEqual(records, [.init(provider: .s3, link: link, deleteURL: nil)])
         await fulfillment(of: [received], timeout: 5)
+        await MediaExportCoordinator.shared.waitUntilIdle()
+    }
+
+    func testS3ConnectionTestDoesNotAppearInUploadHistory() async throws {
+        let uploader = s3()
+        respond { _, _ in .init(status: 200, body: Data()) }
+        let _: String = try await withCheckedThrowingContinuation { continuation in
+            uploader.upload(data: Data("test".utf8), filename: ".macshot_test.txt", contentType: "text/plain",
+                            recordsHistory: false) { continuation.resume(with: $0) }
+        }
+        let records = await UploadHistory.entries(in: defaults)
+        XCTAssertTrue(records.isEmpty)
         await MediaExportCoordinator.shared.waitUntilIdle()
     }
 
@@ -170,6 +251,8 @@ final class UploadRequestTests: XCTestCase {
         }
         let link = try await upload(uploader, .file(source))
         XCTAssertEqual(link, "https://drive.google.com/file/d/generated-id/view")
+        let records = await UploadHistory.entries(in: defaults)
+        XCTAssertEqual(records, [.init(provider: .gdrive, link: link, deleteURL: nil)])
         XCTAssertEqual(bodies.count, 2)
         XCTAssertEqual(bodies.first, bodies.last)
         await MediaExportCoordinator.shared.waitUntilIdle()
@@ -185,6 +268,8 @@ final class UploadRequestTests: XCTestCase {
         do { _ = try await upload(uploader, .data(Data([1]))); XCTFail("HTTP failure accepted") } catch {}
         let stored = try String(contentsOf: directory.appendingPathComponent("tokens.json"), encoding: .utf8)
         XCTAssertFalse(stored.contains("must-not-be-saved"))
+        let records = await UploadHistory.entries(in: defaults)
+        XCTAssertTrue(records.isEmpty)
         await MediaExportCoordinator.shared.waitUntilIdle()
     }
 

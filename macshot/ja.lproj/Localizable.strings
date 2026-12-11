@@ -374,7 +374,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "AWS S3、Cloudflare R2、MinIO、DigitalOcean Spaces、Backblaze B2、その他の S3 互換サービスで利用できます。画像と動画に対応。";
 "Configure S3 in Preferences" = "環境設定で S3 を設定してください";
 "Sign in to Google Drive in Preferences" = "環境設定で Google Drive にサインインしてください";
-"Video upload requires Google Drive or S3" = "動画のアップロードには Google Drive または S3 が必要です";
+"Video upload requires Google Drive or S3" = "動画のアップロードには Google Drive または S3 / WebDAV が必要です";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -925,3 +925,11 @@
 "Return to stack when editor closes" = "エディタを閉じたらスタックに戻す";
 "  Click on preview:" = "  プレビューをクリック:";
 "  When opened in Editor:" = "  エディタで開いたとき:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud 機械翻訳";
+"Baidu General Text Translation" = "Baidu 汎用テキスト翻訳";
+"Apply for API Access…" = "API の利用を申請…";
+"Toolbar Order" = "ツールバーの並び順";
+"Maintained by" = "メンテナンス";
+"Password:" = "パスワード:";
+"Only local upload records are cleared." = "端末内のアップロード履歴だけを消去します。";

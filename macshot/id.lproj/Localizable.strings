@@ -392,7 +392,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Berfungsi dengan AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, dan layanan S3-compatible lainnya. Mendukung gambar dan video.";
 "Configure S3 in Preferences" = "Konfigurasikan S3 di Preferensi";
 "Sign in to Google Drive in Preferences" = "Masuk ke Google Drive di Preferensi";
-"Video upload requires Google Drive or S3" = "Unggahan video memerlukan Google Drive atau S3";
+"Video upload requires Google Drive or S3" = "Unggahan video memerlukan Google Drive atau S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -925,3 +925,11 @@
 "Return to stack when editor closes" = "Kembali ke tumpukan saat editor ditutup";
 "  Click on preview:" = "  Klik pada pratinjau:";
 "  When opened in Editor:" = "  Saat dibuka di Editor:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Ajukan akses API…";
+"Toolbar Order" = "Urutan bilah alat";
+"Maintained by" = "Dikelola oleh";
+"Password:" = "Kata sandi:";
+"Only local upload records are cleared." = "Hanya riwayat unggahan lokal yang dihapus.";

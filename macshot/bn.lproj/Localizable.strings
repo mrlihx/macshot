@@ -391,7 +391,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, এবং অন্যান্য S3-সামঞ্জস্যপূর্ণ সেবার সাথে কাজ করে। ছবি এবং ভিডিও সমর্থন করে।";
 "Configure S3 in Preferences" = "পছন্দসমূহে S3 কনফিগার করুন";
 "Sign in to Google Drive in Preferences" = "পছন্দসমূহে Google Drive-এ সাইন ইন করুন";
-"Video upload requires Google Drive or S3" = "ভিডিও আপলোডের জন্য Google Drive বা S3 প্রয়োজন";
+"Video upload requires Google Drive or S3" = "ভিডিও আপলোডের জন্য Google Drive বা S3 / WebDAV প্রয়োজন";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -929,3 +929,11 @@
 "Return to stack when editor closes" = "এডিটর বন্ধ হলে স্ট্যাকে ফেরান";
 "  Click on preview:" = "  প্রিভিউতে ক্লিক:";
 "  When opened in Editor:" = "  এডিটরে খোলার সময়:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "API অ্যাক্সেসের জন্য আবেদন…";
+"Toolbar Order" = "টুলবারের ক্রম";
+"Maintained by" = "রক্ষণাবেক্ষণ";
+"Password:" = "পাসওয়ার্ড:";
+"Only local upload records are cleared." = "শুধু স্থানীয় আপলোডের রেকর্ড মুছে ফেলা হবে।";

@@ -394,7 +394,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Λειτουργεί με AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 και άλλες υπηρεσίες συμβατές με S3. Υποστηρίζει εικόνες και βίντεο.";
 "Configure S3 in Preferences" = "Ρύθμιση S3 στις Προτιμήσεις";
 "Sign in to Google Drive in Preferences" = "Σύνδεση στο Google Drive στις Προτιμήσεις";
-"Video upload requires Google Drive or S3" = "Η μεταφόρτωση βίντεο απαιτεί Google Drive ή S3";
+"Video upload requires Google Drive or S3" = "Η μεταφόρτωση βίντεο απαιτεί Google Drive ή S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -929,3 +929,11 @@
 "Return to stack when editor closes" = "Επιστροφή στη στοίβα όταν κλείσει ο επεξεργαστής";
 "  Click on preview:" = "  Κλικ στην προεπισκόπηση:";
 "  When opened in Editor:" = "  Όταν ανοίγει στον επεξεργαστή:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Αίτηση πρόσβασης στο API…";
+"Toolbar Order" = "Σειρά εργαλείων";
+"Maintained by" = "Συντήρηση από";
+"Password:" = "Κωδικός πρόσβασης:";
+"Only local upload records are cleared." = "Διαγράφονται μόνο οι τοπικές εγγραφές μεταφόρτωσης.";

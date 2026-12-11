@@ -250,17 +250,23 @@ extension VideoEditorWindowController {
     @objc func uploadAction() {
         PopoverHelper.dismiss()
         guard !isExporting else { return }
-        let provider = UserDefaults.standard.string(forKey: "uploadProvider") ?? "imgbb"
-        if provider == "gdrive" && !GoogleDriveUploader.shared.isSignedIn {
+        let provider = UploadProvider.current
+        if provider == .gdrive && !GoogleDriveUploader.shared.isSignedIn {
             showStatus(L("Sign in to Google Drive in Settings"), isError: true); return
         }
-        if provider == "s3" && !S3Uploader.shared.isConfigured {
+        if provider == .s3 && !S3Uploader.shared.isConfigured {
             showStatus(L("Configure S3 in Settings"), isError: true); return
         }
-        if provider != "gdrive" && provider != "s3" {
+        if provider == .imgbb {
             showStatus(L("Video upload requires Google Drive or S3"), isError: true); return
         }
-        let label = provider == "s3" ? "S3" : "Drive"
+        let label: String
+        switch provider {
+        case .gdrive: label = "Drive"
+        case .s3: label = "S3"
+        case .webdav: label = "WebDAV"
+        case .imgbb: return
+        }
         let progress: @MainActor @Sendable (Double) -> Void = { [weak self] fraction in
             self?.showStatus(String(format: L("Uploading to %@... %d%%"), label, Int(fraction * 100)), persist: true)
         }
@@ -274,12 +280,22 @@ extension VideoEditorWindowController {
                 self?.showStatus(String(format: L("Upload failed: %@"), error.localizedDescription), isError: true)
             }
         }
-        let upload: (URL) -> Void = { url in
-            if provider == "s3" {
-                S3Uploader.shared.uploadVideo(url: url, progress: progress, completion: finish)
-            } else {
-                GoogleDriveUploader.shared.uploadVideo(url: url, progress: progress, completion: finish)
+        let upload: (URL) -> Void
+        switch provider {
+        case .s3:
+            upload = { S3Uploader.shared.uploadVideo(url: $0, progress: progress, completion: finish) }
+        case .gdrive:
+            upload = { GoogleDriveUploader.shared.uploadVideo(url: $0, progress: progress, completion: finish) }
+        case .webdav:
+            do {
+                let configuration = try WebDAVUploader.configuration()
+                upload = { WebDAVUploader.uploadVideo(url: $0, configuration: configuration, progress: progress, completion: finish) }
+            } catch {
+                showStatus(String(format: L("Upload failed: %@"), "WebDAV: " + error.localizedDescription), isError: true)
+                return
             }
+        case .imgbb:
+            return
         }
         if let savedURL, savedRevision == editorDocument.revision {
             upload(savedURL)

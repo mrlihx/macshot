@@ -387,7 +387,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Funcționează cu AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 și alte servicii S3-compatible. Suportă imagini și videoclipuri.";
 "Configure S3 in Preferences" = "Configurează S3 în Preferințe";
 "Sign in to Google Drive in Preferences" = "Autentifică-te în Google Drive din Preferințe";
-"Video upload requires Google Drive or S3" = "Încărcarea video necesită Google Drive sau S3";
+"Video upload requires Google Drive or S3" = "Încărcarea video necesită Google Drive sau S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "Revino în stivă la închiderea editorului";
 "  Click on preview:" = "  Clic pe previzualizare:";
 "  When opened in Editor:" = "  La deschiderea în editor:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Solicită acces la API…";
+"Toolbar Order" = "Ordinea instrumentelor";
+"Maintained by" = "Întreținut de";
+"Password:" = "Parolă:";
+"Only local upload records are cleared." = "Se șterg doar înregistrările locale ale încărcărilor.";

@@ -395,7 +395,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Работи с AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 и други S3-съвместими услуги. Поддържа изображения и видеа.";
 "Configure S3 in Preferences" = "Конфигурирайте S3 в Настройки";
 "Sign in to Google Drive in Preferences" = "Влезте в Google Drive от Настройки";
-"Video upload requires Google Drive or S3" = "Качването на видео изисква Google Drive или S3";
+"Video upload requires Google Drive or S3" = "Качването на видео изисква Google Drive или S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "Върни в купчината след затваряне на редактора";
 "  Click on preview:" = "  Щракване върху прегледа:";
 "  When opened in Editor:" = "  При отваряне в редактора:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Заявка за достъп до API…";
+"Toolbar Order" = "Подредба на лентата с инструменти";
+"Maintained by" = "Поддръжка от";
+"Password:" = "Парола:";
+"Only local upload records are cleared." = "Изчистват се само локалните записи за качване.";

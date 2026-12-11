@@ -387,7 +387,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Funciona amb AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 i altres serveis S3-compatibles. Suporta imatges i vídeos.";
 "Configure S3 in Preferences" = "Configurar S3 a les Preferències";
 "Sign in to Google Drive in Preferences" = "Iniciar sessió a Google Drive a les Preferències";
-"Video upload requires Google Drive or S3" = "La pujada de vídeo requereix Google Drive o S3";
+"Video upload requires Google Drive or S3" = "La pujada de vídeo requereix Google Drive o S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -929,3 +929,11 @@
 "Return to stack when editor closes" = "Torna a la pila en tancar l’editor";
 "  Click on preview:" = "  Clic a la previsualització:";
 "  When opened in Editor:" = "  En obrir a l’editor:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Sol·licita accés a l’API…";
+"Toolbar Order" = "Ordre de la barra d’eines";
+"Maintained by" = "Mantingut per";
+"Password:" = "Contrasenya:";
+"Only local upload records are cleared." = "Només s’esborren els registres locals de pujades.";

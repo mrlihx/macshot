@@ -126,8 +126,10 @@ final class GoogleDriveUploader: NSObject, ASWebAuthenticationPresentationContex
             try checkAccount(generation)
             _ = try await validToken()
             let folder = try await destinationFolder(name: name, generation: generation)
-            return try await uploadFile(source: source, filename: filename, mimeType: mimeType,
-                                        folderID: folder, generation: generation, progress: progress)
+            let link = try await uploadFile(source: source, filename: filename, mimeType: mimeType,
+                                            folderID: folder, generation: generation, progress: progress)
+            UploadHistory.record(.init(provider: .gdrive, link: link, deleteURL: nil), in: defaults)
+            return link
         }, completion: completion)
     }
 

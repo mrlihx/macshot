@@ -385,7 +385,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Działa z AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 i innymi usługami kompatybilnymi z S3. Obsługuje obrazy i wideo.";
 "Configure S3 in Preferences" = "Skonfiguruj S3 w ustawieniach";
 "Sign in to Google Drive in Preferences" = "Zaloguj się do Google Drive w ustawieniach";
-"Video upload requires Google Drive or S3" = "Wysyłanie wideo wymaga Google Drive lub S3";
+"Video upload requires Google Drive or S3" = "Wysyłanie wideo wymaga Google Drive lub S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -925,3 +925,11 @@
 "Return to stack when editor closes" = "Przywróć do stosu po zamknięciu edytora";
 "  Click on preview:" = "  Kliknięcie podglądu:";
 "  When opened in Editor:" = "  Po otwarciu w edytorze:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Złóż wniosek o dostęp do API…";
+"Toolbar Order" = "Kolejność narzędzi";
+"Maintained by" = "Opieka nad projektem";
+"Password:" = "Hasło:";
+"Only local upload records are cleared." = "Usunięte zostaną tylko lokalne wpisy przesyłania.";

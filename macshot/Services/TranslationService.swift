@@ -4,9 +4,11 @@ import Combine
 import SwiftUI
 @preconcurrency import Translation
 
-enum TranslationProvider: String {
+enum TranslationProvider: String, CaseIterable {
     case apple = "apple"
     case google = "google"
+    case alibaba
+    case baidu
 }
 
 enum TranslationService {
@@ -35,7 +37,7 @@ enum TranslationService {
     // MARK: - Target language
 
     static var targetLanguage: String {
-        get { UserDefaults.standard.string(forKey: "translateTargetLang") ?? "en" }
+        get { UserDefaults.standard.string(forKey: "translateTargetLang") ?? "zh-CN" }
         set { UserDefaults.standard.set(newValue, forKey: "translateTargetLang") }
     }
 
@@ -151,10 +153,25 @@ enum TranslationService {
             return
         }
 
-        if #available(macOS 15.0, *), provider == .apple {
-            translateBatchApple(texts: texts, targetLang: targetLang, completion: completion)
-        } else {
+        let selectedProvider = provider
+        switch selectedProvider {
+        case .apple:
+            if #available(macOS 15.0, *) {
+                translateBatchApple(texts: texts, targetLang: targetLang, completion: completion)
+            } else {
+                translateBatchGoogle(texts: texts, targetLang: targetLang, completion: completion)
+            }
+        case .google:
             translateBatchGoogle(texts: texts, targetLang: targetLang, completion: completion)
+        case .alibaba, .baidu:
+            Task { @MainActor in
+                do {
+                    let translated = try await CloudTranslation.translate(texts, target: targetLang, provider: selectedProvider)
+                    completion(.success(translated))
+                } catch {
+                    completion(.failure(error))
+                }
+            }
         }
     }
 
@@ -406,7 +423,8 @@ private struct TranslationBridgeView: View {
 }
 
 enum TranslationError: LocalizedError {
-    case badURL, noData, parseError, emptyResult
+    case badURL, noData, parseError, emptyResult, missingCredentials
+    case serviceCode(String)
     case appleTranslation(String)
     var errorDescription: String? {
         switch self {
@@ -414,6 +432,8 @@ enum TranslationError: LocalizedError {
         case .noData:      return "No response from translation service"
         case .parseError:  return "Could not parse translation response"
         case .emptyResult: return "Translation returned empty result"
+        case .missingCredentials: return "Set the translation API credentials in Settings."
+        case .serviceCode(let code): return "Translation service returned error \(code)."
         case .appleTranslation(let msg): return msg
         }
     }

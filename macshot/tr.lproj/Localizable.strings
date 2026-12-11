@@ -387,7 +387,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 ve diğer S3 uyumlu servislerle çalışır. Görselleri ve videoları destekler.";
 "Configure S3 in Preferences" = "Tercihlerde S3'ü yapılandırın";
 "Sign in to Google Drive in Preferences" = "Tercihlerde Google Drive'a giriş yapın";
-"Video upload requires Google Drive or S3" = "Video yüklemek için Google Drive veya S3 gereklidir";
+"Video upload requires Google Drive or S3" = "Video yüklemek için Google Drive veya S3 / WebDAV gereklidir";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -929,3 +929,11 @@
 "Return to stack when editor closes" = "Düzenleyici kapanınca yığına geri dön";
 "  Click on preview:" = "  Önizlemeye tıklama:";
 "  When opened in Editor:" = "  Düzenleyicide açıldığında:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "API erişimi için başvur…";
+"Toolbar Order" = "Araç çubuğu sırası";
+"Maintained by" = "Bakım";
+"Password:" = "Parola:";
+"Only local upload records are cleared." = "Yalnızca yerel yükleme kayıtları silinir.";

@@ -381,7 +381,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Werkt met AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 en andere S3-compatibele diensten. Ondersteunt afbeeldingen en video's.";
 "Configure S3 in Preferences" = "Configureer S3 in Instellingen";
 "Sign in to Google Drive in Preferences" = "Log in bij Google Drive in Instellingen";
-"Video upload requires Google Drive or S3" = "Video-upload vereist Google Drive of S3";
+"Video upload requires Google Drive or S3" = "Video-upload vereist Google Drive of S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "Terug in stapel na sluiten editor";
 "  Click on preview:" = "  Klik op voorvertoning:";
 "  When opened in Editor:" = "  Bij openen in editor:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "API-toegang aanvragen…";
+"Toolbar Order" = "Volgorde van de werkbalk";
+"Maintained by" = "Onderhouden door";
+"Password:" = "Wachtwoord:";
+"Only local upload records are cleared." = "Alleen lokale uploadgegevens worden gewist.";

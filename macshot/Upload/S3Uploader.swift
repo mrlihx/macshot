@@ -10,10 +10,12 @@ final class S3Uploader {
     static let shared = S3Uploader()
     private let session: URLSession
     private let configurationOverride: Config?
+    private let defaults: UserDefaults
 
-    init(session: URLSession = .shared, config: Config? = nil) {
+    init(session: URLSession = .shared, config: Config? = nil, defaults: UserDefaults = .standard) {
         self.session = session
         self.configurationOverride = config
+        self.defaults = defaults
     }
 
     // MARK: - Configuration
@@ -60,7 +62,7 @@ final class S3Uploader {
 
     var config: Config {
         if let configurationOverride { return configurationOverride }
-        let ud = UserDefaults.standard
+        let ud = defaults
         return Config(
             endpoint: ud.string(forKey: "s3Endpoint") ?? "",
             region: ud.string(forKey: "s3Region") ?? "auto",
@@ -79,7 +81,7 @@ final class S3Uploader {
                      completion: @escaping (Result<String, Error>) -> Void) {
         do {
             let pixels = try HistoryImageSnapshot.Image(image)
-            let template = UserDefaults.standard.string(forKey: FilenameFormatter.userDefaultsKey) ?? FilenameFormatter.defaultTemplate
+            let template = defaults.string(forKey: FilenameFormatter.userDefaultsKey) ?? FilenameFormatter.defaultTemplate
             upload(payload: .image(pixels), filename: FilenameFormatter.format(template: template) + ".png",
                    contentType: "image/png", progress: progress, completion: completion)
         } catch { completion(.failure(error)) }
@@ -93,18 +95,20 @@ final class S3Uploader {
                progress: progress, completion: completion)
     }
 
-    func upload(data: Data, filename: String, contentType: String,
+    func upload(data: Data, filename: String, contentType: String, recordsHistory: Bool = true,
                 progress: (@MainActor @Sendable (Double) -> Void)? = nil,
                 completion: @escaping (Result<String, Error>) -> Void) {
-        upload(payload: .data(data), filename: filename, contentType: contentType, progress: progress, completion: completion)
+        upload(payload: .data(data), filename: filename, contentType: contentType, recordsHistory: recordsHistory,
+               progress: progress, completion: completion)
     }
 
-    func upload(payload: UploadPayload, filename: String, contentType: String,
+    func upload(payload: UploadPayload, filename: String, contentType: String, recordsHistory: Bool = true,
                 progress: (@MainActor @Sendable (Double) -> Void)? = nil,
                 completion: @escaping (Result<String, Error>) -> Void) {
         let cfg = config
         guard cfg.isValid else { completion(.failure(S3Error.notConfigured)); return }
         let session = self.session
+        let defaults = self.defaults
         UploadJob.start(filename: filename, operation: {
             var prefix = cfg.resolvedPathPrefix()
             if !prefix.isEmpty && !prefix.hasSuffix("/") { prefix += "/" }
@@ -131,9 +135,17 @@ final class S3Uploader {
                 let message = Self.extractXMLError(String(decoding: data, as: UTF8.self)) ?? "HTTP \(response.statusCode)"
                 throw S3Error.httpError(response.statusCode, message)
             }
-            if cfg.publicURLBase.isEmpty { return url.absoluteString }
-            let separator = cfg.publicURLBase.hasSuffix("/") ? "" : "/"
-            return cfg.publicURLBase + separator + Self.uriEncode(key)
+            let link: String
+            if cfg.publicURLBase.isEmpty {
+                link = url.absoluteString
+            } else {
+                let separator = cfg.publicURLBase.hasSuffix("/") ? "" : "/"
+                link = cfg.publicURLBase + separator + Self.uriEncode(key)
+            }
+            if recordsHistory {
+                UploadHistory.record(.init(provider: .s3, link: link, deleteURL: nil), in: defaults)
+            }
+            return link
         }, completion: completion)
     }
 

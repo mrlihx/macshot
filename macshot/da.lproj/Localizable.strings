@@ -390,7 +390,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Fungerer med AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 og andre S3-kompatible tjenester. Underst\U00F8tter billeder og videoer.";
 "Configure S3 in Preferences" = "Konfigur\U00E9r S3 i Indstillinger";
 "Sign in to Google Drive in Preferences" = "Log ind p\U00E5 Google Drive i Indstillinger";
-"Video upload requires Google Drive or S3" = "Videoupload kr\U00E6ver Google Drive eller S3";
+"Video upload requires Google Drive or S3" = "Videoupload kr\U00E6ver Google Drive eller S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -923,3 +923,11 @@
 "Return to stack when editor closes" = "Tilbage i stakken når editoren lukkes";
 "  Click on preview:" = "  Klik på forhåndsvisning:";
 "  When opened in Editor:" = "  Når den åbnes i editoren:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Ansøg om API-adgang…";
+"Toolbar Order" = "Rækkefølge på værktøjslinjen";
+"Maintained by" = "Vedligeholdt af";
+"Password:" = "Adgangskode:";
+"Only local upload records are cleared." = "Kun lokale uploadposter ryddes.";

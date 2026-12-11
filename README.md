@@ -1,225 +1,253 @@
 # macshot
 
-> [!IMPORTANT]
-> **Updating to 4.4.0 from 4.3.x or earlier?** macshot's developer signature changed in 4.4.0, so macOS may require you to grant permissions again. If Screen Recording looks enabled but capture fails, remove macshot with the minus button (−) in System Settings, then add it back from Applications with the plus button (+). Re-enable Accessibility or Input Monitoring if prompted. Your settings, history and recordings are preserved. If you already restored permissions on a 4.4.0 beta (beta.3 or later), you don't need to do this again.
->
-> If adding macshot back does not fix it, run the following command in Terminal, then relaunch macshot and grant the permissions again. This fully resets macOS permissions for macshot and will resolve the issue:
->
-> ```bash
-> tccutil reset All com.sw33tlie.macshot.macshot
-> ```
-
 <p align="center">
-  <img src="assets/logo.svg" alt="macshot logo" width="200"/>
+  <img src="assets/logo.svg" alt="macshot 标志" width="200"/>
 </p>
 
 <p align="center">
-  <b>The most feature-rich open-source screenshot tool on macOS.</b><br>
-  <br>
-  19+ annotation tools, screen recording with a full video editor, OCR + translation,<br>
-  auto-redact PII, scroll capture, beautify — all native, all free.
+  <b>面向 macOS 的开源截图与录屏工具</b><br>
+  19 种以上标注工具，配备完整视频编辑器的录屏，OCR 与翻译，<br>
+  自动遮盖个人敏感信息、滚动截图和截图美化。原生开发，所有功能免费。
 </p>
 
 <p align="center">
-  <a href="https://github.com/sw33tLie/macshot/releases/latest">Download</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/SECURITY.md">Security</a>
+  <a href="#安装">下载与安装</a> · <a href="https://github.com/sw33tLie/macshot/releases/latest">上游原版下载</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/CHANGELOG.md">上游更新日志</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/PRIVACY.md">隐私</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/SECURITY.md">安全</a>
 </p>
 
 <p align="center">
-  <img src="assets/preview.png" alt="macshot demo" width="700"/>
+  原开发者为 <a href="https://github.com/sw33tLie">sw33tLie</a>，本项目基于<a href="https://github.com/sw33tLie/macshot">上游 MacShot</a> 二次开发。
 </p>
 
 <p align="center">
-  <img src="assets/preview-studio.png" alt="macshot Studio video editor — background, pointer, zoom, keystrokes, camera and captions, with a timeline for zooms, cuts and titles" width="700"/>
+  <img src="assets/preview.png" alt="macshot 截图与标注演示" width="700"/>
+</p>
+
+<p align="center">
+  <img src="assets/preview-studio.png" alt="macshot Studio 视频编辑器，支持背景、鼠标指针、缩放、按键提示、摄像头和字幕，并可在时间线上剪辑和添加标题" width="700"/>
 </p>
 
 ---
 
-### Why macshot?
+## 为什么使用 macshot？
 
-- **Capture & annotate in one flow** — select a region, draw arrows/text/shapes/blur, copy to clipboard. One hotkey, zero friction.
-- **Screen recording with built-in editor** — record any area or full screen as MP4/GIF with system audio + microphone. Audio merge dialog with per-track volume control. Trim and export without leaving the app.
-- **Scroll capture** — select a region and scroll. macshot stitches it into one seamless tall (or wide) image automatically.
-- **Upload anywhere** — one-click upload to Google Drive, imgbb, or any S3-compatible service (Cloudflare R2, AWS S3, MinIO, etc.). Link copied to clipboard instantly.
-- **Lightweight & native** — lives in your menu bar. Built with Swift and AppKit, not a web browser in disguise.
-- **40 languages** — English, 中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português, العربية, हिन्दी, and 29 more. Auto-detects your system language.
+- **截图和标注一气呵成** — 框选、绘制箭头或形状、添加文字或模糊，然后复制到剪贴板。
+- **录屏内置视频编辑器** — 录制选区或全屏，输出 MP4 或 GIF，可采集系统声音和麦克风，分别调节音轨音量，并在应用内剪辑、导出。
+- **滚动截图** — 选中区域后滚动，应用会自动拼接为一张纵向或横向长图。
+- **上传到常用服务** — 支持 Google Drive、imgbb 和 S3 兼容存储，例如 Cloudflare R2、AWS S3、MinIO。上传成功后自动复制链接。本项目还支持 WebDAV。
+- **原生菜单栏应用** — 使用 Swift 和 AppKit 开发。
+- **40 种界面语言** — 包含简体中文、繁体中文、英语、日语、韩语等，默认随系统语言切换。
 
 ---
 
-## Install
+## 安装
 
-**Homebrew:**
+### 安装本项目
+
+安装包发布后，可在 [本项目的 Releases](https://github.com/mrlihx/macshot/releases) 下载。使用临时签名（ad hoc）的版本无需购买 Apple Developer ID 证书，应用未经过 Apple 公证，首次打开时可能需要手动确认。
+
+1. 下载适用于你的 Mac 的 `.dmg`。通用安装包适用于 Intel 和 Apple 芯片 Mac。如果发行版页面提供 SHA-256 校验值，可在终端运行 `shasum -a 256 文件名.dmg` 核对。
+2. 双击打开 DMG，将 macshot 拖入「应用程序」，然后推出磁盘映像。
+3. 从「应用程序」打开 macshot。如果 macOS 拦截，确认下载来源和文件无误后，进入「系统设置 → 隐私与安全性」，在「安全性」区域点按「仍要打开」（Open Anyway），并按提示确认。
+4. 首次截图时，在系统设置中为刚安装的应用开启「录屏与系统录音」权限。如果 macOS 提示，选「退出并重新打开」。需要其他功能时，再按系统提示开启辅助功能或输入监控权限。
+
+公司或学校管理的 Mac 可能限制手动放行。更换临时签名构建后，macOS 也可能要求重新授权。 [Apple 的安装说明](https://support.apple.com/en-us/102445) · [Apple 的签名与权限说明](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/)
+
+安装本项目后，可在菜单栏点按「检查更新…」。更新列表和安装包均由本项目的 GitHub 仓库提供。现有未配置更新源的 MacShot Local 需先手动安装一次新版。
+
+### 安装上游原版
+
+通过 Homebrew 安装：
+
 ```bash
 brew install --cask macshot
 ```
 
-**Manual:** Download the latest `.dmg` from [Releases](https://github.com/sw33tLie/macshot/releases), open it, drag to `/Applications`.
+手动安装时，在 [上游发行页](https://github.com/sw33tLie/macshot/releases) 下载最新的 `.dmg`，打开后将应用拖入「应用程序」。
 
 ---
 
-## Quick Start
+## 快速开始
 
-1. Launch macshot — it appears in your menu bar
-2. Press `Cmd+Shift+X` to capture
-3. Drag to select, annotate with the toolbar, press `Cmd+C` to copy
-4. Press `Esc` to cancel
+1. 启动 macshot，在菜单栏找到应用图标。
+2. 按 `Cmd+Shift+X` 开始截图。
+3. 拖动框选区域，按需添加标注，再按 `Cmd+C` 复制。
+4. 按 `Esc` 取消。
+
+## 本项目的改动
+
+**修改日期：** 2026-12-11<br>
+**版本：** 4.5.0
+
+- **截图翻译** — 新增阿里云机器翻译通用版和百度通用文本翻译。进入「设置 → 捕获 → 翻译」，选择引擎并点击「申请开通 API…」。阿里云填写 AccessKey ID 和 Secret，百度填写 App ID 和密钥。密钥保存在 macOS 钥匙串。OCR 在本机运行，选用云端引擎时发送识别出的文字。未手动选过目标语言时默认翻译成简体中文。
+- **截图选区** — 每次截图都从未选标注工具的状态开始。按住选区内部可整体移动，拖动边角和边缘手柄可调整大小。选中标注工具后可在选区内绘制。
+- **截图工具栏** — 右侧控制条与选区底部对齐，空间不足时自动避让。底部依次为「取消」和「✓ 确定」，确定与回车使用同一套快速捕获设置。在「设置 → 工具 → 工具栏顺序」可分别调整底部和右侧工具栏的顺序，也可恢复默认。
+- **WebDAV 上传** — 支持截图和视频。进入「设置 → 上传」并选择 WebDAV，填写服务器上已存在的目录地址、账号和密码后保存。密码保存在钥匙串。公开访问地址可选，留空时复制 WebDAV 文件地址。
+- **上传设置与历史** — 上传页从顶部排列，按所选服务商显示对应配置。imgbb、Google Drive、S3 和 WebDAV 上传成功后会记录链接。历史列表右上角的「清除历史」只清空本机记录。
 
 ---
 
 <details>
-<summary><b>All Features</b></summary>
+<summary><b>完整功能</b></summary>
 
-### Capture
-- **Instant capture** — global hotkey freezes your screen, select any region
-- **Window snap** — hover over a window and click to capture it exactly; `Tab` toggles snap, `F` for full screen
-- **Resolution & aspect presets** — set an exact pixel size or lock an aspect ratio (1:1, 4:3, 16:9, 9:16, …) before or after selecting; editable width/height fields
-- **Boundary snap** — selection edges snap to strong color edges (UI lines, window borders) while dragging or resizing; hold `Option` to bypass
-- **Scroll capture** — auto-detects vertical or horizontal scrolling, stitches with Apple Vision, live preview panel beside the capture region
-- **Capture delay** — 3/5/10/30 second countdown before capture, set via menu bar. Escape to cancel.
-- **Multi-monitor** — captures all screens simultaneously; drag a selection across screens for a stitched image
-- **Quick save** — `Cmd+Shift+S` to select and save/copy instantly without annotation. Enter key also saves/copies based on preference.
-- **Quick OCR** — `Cmd+Shift+T` to select and extract text instantly
-- **Move mode (optional)** — turn on **Settings → General → Start captures in move mode** and dragging inside a new selection repositions it until you pick an annotation tool; Space and the Move Selection button move the area at any time
+### 截图
 
-### Annotation Tools
-- **Arrow** — 5 styles: single, thick/banner, double, open, tail; flip direction toggle; right-click to add anchor points for complex curves
-- **Shapes** — rectangle and ellipse with 3 fill modes (stroke, stroke+fill, fill), corner radius slider
-- **Text** — rich formatting (bold/italic/underline/strikethrough), resizable text box, left/center/right alignment, background fill & outline colors, click to re-edit
-- **Pencil & Marker** — freeform drawing with optional smoothing; smart marker mode snaps to text lines via OCR
-- **Numbered markers** — auto-incrementing (1/I/A/a formats), with optional pointer cone
-- **Stamp / Emoji** — 21 quick emojis, 100+ in categorized picker, or load any image
-- **Censor (Pixelate / Blur / Solid / Erase)** — unified redaction tool with 4 modes: pixelate, Gaussian blur, solid color fill, or smart erase that samples surrounding colors for invisible content removal. Auto-redact PII (emails, phones, credit cards, SSNs, API keys), auto-detect faces and people, or draw in "Text Only" mode to censor just the text in a region
-- **Measure** — pixel ruler with px/pt toggle; hold `1` or `2` for auto-measure
-- **Loupe** — 2x magnifier
-- **Highlight (spotlight)** — drag a region to keep it bright while dimming the rest; adjustable dim strength and solid/dashed border
-- **Color sampler** — eyedropper to pick any color; right-click to copy hex; auto-saves to custom palette slots
-- **Space to reposition** — hold Space while drawing to move the shape without changing its size
-- **Rotation** — rotate shapes via handle, Shift for 90° snaps
-- **Click-to-select** — click any annotation to select it, then edit properties (stroke, style, fill), drag to move, resize via handles, rotate, or delete — all without switching tools
+- **即时截图** — 按全局快捷键冻结屏幕，选择任意区域。
+- **窗口吸附** — 将鼠标悬停在窗口上，点击即可精确选中。按 `Tab` 切换吸附模式，按 `F` 选中全屏。
+- **分辨率与比例预设** — 可设定精确像素尺寸或锁定比例，例如 1:1、4:3、16:9 和 9:16。选区创建前后均可编辑宽高。
+- **边缘吸附** — 选区边缘吸附到明显的颜色分界、窗口边缘或工具栏。拖动或缩放时按住 `Option` 可临时绕过吸附。
+- **滚动截图** — 自动检测横向或纵向滚动，使用 Apple Vision 拼接，在选区旁实时预览。
+- **延迟截图** — 通过菜单栏设置 3、5、10 或 30 秒倒计时，按 `Esc` 取消。
+- **多显示器** — 同时截取所有屏幕，跨屏拖动选区即可拼接成一张图。
+- **快速存储** — 按 `Cmd+Shift+S` 框选后直接存储或复制。普通截图时，按回车同样会按偏好设置执行存储或复制。
+- **快速 OCR** — 按 `Cmd+Shift+T` 框选区域并提取文字。
+- **移动选区** — 本项目在选中标注工具前默认支持拖动选区。也可以用空格键或右侧的「移动选区」按钮调整位置。
 
-### Screen Recording
-- **MP4 (H.264)** up to 120fps or **GIF** (5/10/15fps)
-- **System audio capture** — toggle on/off, excludes macshot's own sounds
-- **Microphone recording** — record voice narration alongside screen capture (permission requested on first use)
-- **Mouse click highlights** — visual ripple on clicks during recording
-- **Selection border** — visible capture region outline during recording
-- **Menu bar stop button** — stop recording from the menu bar icon (appears even if icon is hidden)
-- **Quick settings popover** — change format, FPS, and post-recording action on the fly without opening Preferences
-- **Video editor** — trim timeline, mute/strip audio, play/pause, save (with Save As), upload, reveal in Finder
+### 标注工具
 
-### Output & Upload
-- **Formats** — PNG, JPEG, HEIC, WebP, AVIF with quality slider
-- **Google Drive** — sign in once, uploads to a private folder (defaults to "macshot", configurable in Settings)
-- **imgbb** — anonymous image hosting with shareable links
-- **S3-compatible** — upload to Cloudflare R2, AWS S3, MinIO, DigitalOcean Spaces, Backblaze B2, etc.
-- **Retina downscale** — optional 1x export for smaller files
-- **sRGB color profile** — optional embedding for cross-display consistency
+- **箭头** — 5 种样式，包括单箭头、粗箭头、双箭头、开放式和尾部样式。可反转方向，右键添加锚点绘制复杂曲线。
+- **形状** — 支持矩形和椭圆，可使用描边、描边加填充或纯填充，圆角大小可调。
+- **文字** — 支持粗体、斜体、下划线和删除线，文本框可缩放。可设定左对齐、居中或右对齐，以及背景填充和描边。点击文字可重新编辑。
+- **铅笔与记号笔** — 可自由绘制并启用平滑。智能记号笔通过 OCR 对齐文本行。
+- **编号标记** — 支持数字、罗马数字和字母自动递增，可加指示尾部。
+- **印章与表情** — 21 个常用表情、100 多个分类表情，也可载入图片作为印章。
+- **遮盖** — 支持像素化、高斯模糊、纯色遮盖，以及采样周围颜色进行擦除。可自动识别并遮盖邮箱、电话号码、信用卡号、美国社会安全号码和 API 密钥等敏感信息，检测人脸和人物，或使用「仅文字」模式遮盖区域内的文字。
+- **测量** — 支持在像素和点之间切换。按住 `1` 或 `2` 可自动测量。
+- **放大镜** — 以 2 倍显示局部画面。
+- **聚光高亮** — 框选要高亮的区域并调暗其余内容，可调暗化强度，并使用实线或虚线边框。
+- **取色器** — 从截图取色，右键复制十六进制色值。颜色会保存到自定义色板。
+- **空格键移动** — 绘制时按住空格键，保持形状大小并移动其位置。
+- **旋转** — 使用手柄旋转形状。按住 `Shift` 可按 90° 对齐。
+- **点击选择** — 点击标注即可调整描边、样式和填充，也可以直接拖动、缩放、旋转或删除。
 
-### Editor Window
-- Standalone resizable window with full annotation tools, beautify preview
-- **Add Capture** — capture additional screen regions and compose them into a single image, drag to reposition
-- **Paste image** — `Cmd+V` drops a clipboard image into the canvas as a draggable layer
-- Crop (with rule-of-thirds grid), flip H/V, zoom 0.1x–8x
-- Top bar with pixel dimensions, zoom dropdown (presets, fit canvas, zoom in/out)
+### 屏幕录制
 
-### Beautify
-- macOS window frame with traffic lights, shadow, and gradient background
-- 30 gradient styles including 7 mesh gradients (macOS 15+), adjustable padding/corner radius/shadow
+- **MP4（H.264）** 最高 120 fps，**GIF** 支持 5、10 或 15 fps。
+- **系统音频** — 可开关，录制时排除 macshot 自己的声音。
+- **麦克风录制** — 可在录屏时录制旁白，首次使用需要授权。
+- **鼠标点击高亮** — 在视频里用涟漪效果标记点击。
+- **录制选区边框** — 录制时显示选区轮廓。
+- **菜单栏停止按钮** — 可从菜单栏停止录制，即使平时隐藏菜单栏图标也可使用。
+- **快捷设置** — 不用打开设置窗口即可修改录制格式、帧率和录制完成后的操作。
+- **视频编辑器** — 支持裁剪时间线、静音或移除音频、播放与暂停、存储和另存为、上传，以及在 Finder 中显示。
 
-### Image Effects (Adjust)
-- Non-destructive CIFilter adjustments: Brightness, Contrast, Saturation, Sharpness
-- 8 presets: Noir, Mono, Sepia, Chrome, Fade, Instant, Vivid
-- Works independently or combined with Beautify
-- Live preview in the overlay
+### 导出与上传
 
-### Other
-- **OCR & QR** — extract text with Apple Vision (auto-detects all languages on macOS 13+), auto-copy to clipboard, translate to 30+ languages, Google AI Search; also reads QR codes with open/copy/scan actions
-- **Invert colors** — one-click color inversion, apply twice to revert
-- **Background removal** — Apple Vision foreground mask (macOS 14+)
-- **Pin to screen** — floating always-on-top window
-- **Floating thumbnail** — auto-dismiss preview with Copy/Save/Pin/Edit/Upload
-- **Screenshot history with editable annotations** — menu bar submenu + drop-down history panel (`Cmd+Shift+H`). Re-open any capture in the editor with live annotations preserved — edit, then press Done to save back. Drag-and-drop, Quick Look, and right-click actions
-- **QR & barcode detection** — inline Open/Copy actions
-- **Snap alignment guides** — annotations snap to midlines and edges
-- **Liquid Glass theme** (macOS 26 Tahoe) — render toolbars, popovers, and HUDs as Apple's translucent Liquid Glass material
-- **Custom menu bar icon** — use the default, a built-in preset, or any SF Symbol
-- **Auto-updates** via Sparkle
+- **图片格式** — 支持 PNG、JPEG、HEIC、WebP 和 AVIF，部分格式可调节质量。
+- **Google Drive** — 登录后上传到私有文件夹，默认文件夹名为 `macshot`，可在设置中修改。
+- **imgbb** — 可匿名托管图片并生成分享链接。
+- **S3 兼容存储** — 支持 Cloudflare R2、AWS S3、MinIO、DigitalOcean Spaces、Backblaze B2 等服务。
+- **WebDAV** — 可用已有目录上传图片和视频。
+- **Retina 降采样** — 可选择按 1x 导出，以减小文件体积。
+- **sRGB 色彩配置文件** — 可选嵌入，提高跨显示器的一致性。
+
+### 编辑器窗口
+
+- 独立的可缩放窗口，提供完整标注工具和美化预览。
+- **添加截图** — 截取更多区域并合并到同一画布，支持拖动调整位置。
+- **粘贴图片** — 按 `Cmd+V` 将剪贴板图片作为可拖动图层放进画布。
+- 支持带三分线的裁剪、水平或垂直翻转，以及 0.1x 至 8x 缩放。
+- 顶栏显示像素尺寸，可从下拉菜单选择缩放预设、自适应画布以及放大或缩小。
+
+### 截图美化
+
+- macOS 窗口边框、交通灯按钮、阴影和渐变背景。
+- 30 种渐变样式，其中 7 种网格渐变需要 macOS 15 或更新版本。可调整边距、圆角和阴影。
+
+### 图像调整
+
+- 使用 CIFilter 进行非破坏性编辑，可调整亮度、对比度、饱和度和锐度。
+- 7 种效果预设，包括 Noir、Mono、Sepia、Chrome、Fade、Instant 和 Vivid，可随时切回无滤镜。
+- 可独立使用，也可与截图美化叠加。
+- 在截图遮罩中实时预览。
+
+### 其他功能
+
+- **OCR 与二维码** — 使用 Apple Vision 提取文字，macOS 13 及更新版本支持自动检测语言。可自动复制识别文字、翻译成 30 多种语言或用 Google AI 搜索。二维码支持打开、复制和扫描操作。
+- **颜色反转** — 单击反转颜色，再次单击还原。
+- **移除背景** — 使用 Apple Vision 的前景遮罩，需要 macOS 14 或更新版本。
+- **钉在屏幕上** — 将截图显示在始终置顶的浮动窗口中。
+- **浮动缩略图** — 可自动消失，并提供复制、存储、固定、编辑和上传操作。
+- **可编辑的截图历史** — 从菜单栏或按 `Cmd+Shift+H` 打开历史。重新编辑历史截图时可保留标注，完成后可存回历史。支持拖放、快速查看和右键操作。
+- **二维码与条码检测** — 提供内联的打开和复制操作。
+- **吸附参考线** — 标注可以吸附到中线和边缘。
+- **液态玻璃主题** — 在 macOS 26 Tahoe 上使用系统材质绘制工具栏、弹出窗口和 HUD。
+- **自定义菜单栏图标** — 可使用默认图标、内置预设或任意 SF Symbol。
+- **自动更新** — 上游正式版通过 Sparkle 更新。
 
 </details>
 
 <details>
-<summary><b>Keyboard Shortcuts</b></summary>
+<summary><b>键盘快捷键</b></summary>
 
-**Global hotkeys** (configurable in Preferences)
+**全局快捷键**（可在设置中自定义）
 
-| Shortcut | Action |
+| 快捷键 | 操作 |
 |---|---|
-| `Cmd+Shift+X` | Capture Area |
-| `Cmd+Shift+F` | Capture Full Screen |
-| `Cmd+Shift+S` | Quick Capture (instant save) |
-| `Cmd+Shift+T` | Capture OCR (instant text extraction) |
-| `Cmd+Shift+R` | Record Area |
-| `Cmd+Shift+H` | Show History Panel |
+| `Cmd+Shift+X` | 区域截图 |
+| `Cmd+Shift+F` | 全屏截图 |
+| `Cmd+Shift+S` | 快速捕获 |
+| `Cmd+Shift+T` | 快速 OCR |
+| `Cmd+Shift+R` | 区域录屏 |
+| `Cmd+Shift+H` | 显示历史面板 |
 
-**General** (during capture)
+**截图时使用**
 
-| Shortcut | Action |
+| 快捷键 | 操作 |
 |---|---|
-| `Enter` | Confirm (save or copy based on preference) |
-| `Cmd+C` | Copy to clipboard |
-| `Cmd+S` | Save to file |
-| `Cmd+Z` / `Cmd+Shift+Z` | Undo / Redo |
-| `Cmd+0` | Reset zoom to 1x |
-| `Esc` | Cancel / close popover |
-| `Delete` | Remove selected annotation |
-| `Tab` | Toggle window snap mode |
-| `F` | Capture full screen (snap mode) |
-| `Shift` (while drawing) | Constrain to straight lines / perfect shapes |
-| `Space` (while drawing) | Reposition shape without changing size |
-| `Right-click` on line/arrow | Add anchor point for multi-point curves |
+| `Enter` | 确定，按偏好设置存储或复制 |
+| `Cmd+C` | 复制到剪贴板 |
+| `Cmd+S` | 存储到文件 |
+| `Cmd+Z` / `Cmd+Shift+Z` | 撤销 / 重做 |
+| `Cmd+0` | 恢复到 1x 缩放 |
+| `Esc` | 取消或关闭弹出窗口 |
+| `Delete` | 删除选中的标注 |
+| `Tab` | 切换窗口吸附模式 |
+| `F` | 在吸附模式下选择全屏 |
+| 绘制时按住 `Shift` | 对齐直线或绘制正方形、正圆等规则形状 |
+| 绘制时按住 `Space` | 保持形状尺寸并移动位置 |
+| 右键点按直线或箭头 | 添加锚点，绘制多点曲线 |
 
-**Tool shortcuts** (active after selecting a region — customizable in Preferences > Shortcuts)
+**工具快捷键**（选区创建后可用，在「设置 → 快捷键」中自定义）
 
-| Key | Tool |
+| 按键 | 工具 |
 |---|---|
-| `A` | Arrow |
-| `L` | Line |
-| `P` | Pencil |
-| `M` | Marker |
-| `R` | Rectangle |
-| `O` | Ellipse |
-| `T` | Text |
-| `N` | Number |
-| `B` | Censor (Pixelate/Blur) |
-| `H` | Highlight (spotlight) |
-| `I` | Color Sampler |
-| `G` | Stamp / Emoji |
-| `S` | Select & Edit |
-| `E` | Open in Editor |
+| `A` | 箭头 |
+| `L` | 直线 |
+| `P` | 铅笔 |
+| `M` | 记号笔 |
+| `R` | 矩形 |
+| `O` | 椭圆 |
+| `T` | 文字 |
+| `N` | 编号 |
+| `B` | 遮盖（像素化 / 模糊） |
+| `H` | 聚光高亮 |
+| `I` | 取色器 |
+| `G` | 印章 / 表情 |
+| `S` | 选择和编辑 |
+| `E` | 在编辑器中打开 |
 
 </details>
 
 ---
 
-## Permissions
+## 系统权限
 
-macshot requires **Screen Recording** permission. On first launch, click **Open Screen Recording Settings** in macshot and enable it in System Settings. If macOS asks, choose **Quit & Reopen** before trying to capture again.
+截图和录屏需要 **录屏权限**。首次打开时，点击应用内的「打开屏幕录制设置」，在系统设置中为当前安装的 macshot 版本授权。macOS 提示「退出并重新打开」时，确认后再试。
 
-If captures stop working after an update even though macshot is switched on, macshot shows a **Turn Screen Recording back on** window: remove macshot from the list and add it again. If that doesn't help, run the Terminal command shown in that window, which resets macshot's privacy entries, and restart macshot.
-
----
-
-## Donations
-
-Thanks for thinking about it, but macshot doesn't take donations. I make this in my free time and I'm happy to keep it that way, so there's no "buy me a coffee" or sponsorship link.
-
-If you'd like to help out, starring the repo, reporting bugs, or contributing is more than enough. Thank you! 🙏
+如果更新后系统显示已授权但截图仍然失败，可在「录屏与系统录音」中移除旧应用条目，重新添加当前安装的应用。若仍有问题，可使用应用权限面板显示的终端命令重置对应应用的隐私权限，然后重新启动并授权。
 
 ---
 
-## Requirements
+## 捐赠
 
-macOS 12.3 (Monterey) or later.
+上游 MacShot 由原作者利用业余时间维护，暂不接受捐赠。如果项目对你有帮助，可以在 [上游仓库](https://github.com/sw33tLie/macshot) 点星、报告问题或参与贡献。
 
-## License
+---
 
-[GPLv3](LICENSE)
+## 系统要求
+
+macOS 12.3（Monterey）或更新版本。适用架构请以对应安装包的说明为准。
+
+## 开源协议
+
+本项目按 [GPLv3](LICENSE) 发布。原项目作者为 [sw33tLie](https://github.com/sw33tLie)。

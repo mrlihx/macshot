@@ -391,12 +391,12 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "支援 AWS S3、Cloudflare R2、MinIO、DigitalOcean Spaces、Backblaze B2 及其他 S3 相容服務。支援影像和影片。";
 "Configure S3 in Preferences" = "在偏好設定中設定 S3";
 "Sign in to Google Drive in Preferences" = "在偏好設定中登入 Google Drive";
-"Video upload requires Google Drive or S3" = "影片上傳需要 Google Drive 或 S3";
+"Video upload requires Google Drive or S3" = "影片上傳需要 Google Drive 或 S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
 "Version %@ (%@)" = "版本 %@（%@）";
-"Made by" = "開發者";
+"Made by" = "原開發者";
 "Licensed under the GPLv3" = "以 GPLv3 授權";
 "A free, open-source screenshot & screen recording tool for macOS.\nFully native, built with Swift and AppKit." = "免費、開放原始碼的 macOS 螢幕截圖與錄製工具。\n完全原生, 以 Swift 和 AppKit 打造。";
 
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "關閉編輯器後返回堆疊";
 "  Click on preview:" = "  按一下預覽:";
 "  When opened in Editor:" = "  在編輯器中開啟時:";
+
+"Alibaba Cloud Machine Translation" = "阿里雲機器翻譯";
+"Baidu General Text Translation" = "百度通用文字翻譯";
+"Apply for API Access…" = "申請開通 API…";
+"Toolbar Order" = "工具列順序";
+"Maintained by" = "維護者";
+"Password:" = "密碼:";
+"Only local upload records are cleared." = "僅清除本機上傳記錄。";

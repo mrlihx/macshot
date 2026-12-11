@@ -374,7 +374,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 및 기타 S3 호환 서비스와 사용할 수 있습니다. 이미지와 동영상을 지원합니다.";
 "Configure S3 in Preferences" = "환경설정에서 S3 구성";
 "Sign in to Google Drive in Preferences" = "환경설정에서 Google Drive에 로그인";
-"Video upload requires Google Drive or S3" = "동영상 업로드에는 Google Drive 또는 S3가 필요합니다";
+"Video upload requires Google Drive or S3" = "동영상 업로드에는 Google Drive 또는 S3 / WebDAV가 필요합니다";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "편집기를 닫으면 스택으로 복귀";
 "  Click on preview:" = "  미리보기 클릭 시:";
 "  When opened in Editor:" = "  편집기에서 열 때:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud 기계 번역";
+"Baidu General Text Translation" = "Baidu 범용 텍스트 번역";
+"Apply for API Access…" = "API 사용 신청…";
+"Toolbar Order" = "도구 막대 순서";
+"Maintained by" = "유지보수";
+"Password:" = "비밀번호:";
+"Only local upload records are cleared." = "로컬 업로드 기록만 지웁니다.";

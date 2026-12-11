@@ -167,15 +167,7 @@ class OverlayView: NSView {
         case selected
     }
 
-    private(set) var state: State = .idle {
-        didSet {
-            // A capture starts when its selection does: read the move-mode
-            // preference then, never during mouse tracking.
-            if oldValue == .idle && state != .idle {
-                moveModeEnabledForCapture = OverlayView.startCapturesInMoveModeSetting
-            }
-        }
-    }
+    private(set) var state: State = .idle
 
     // Zoom — the capture overlay no longer zooms (scroll/pinch zoom was
     // removed). These remain fixed at the identity values so the shared
@@ -283,50 +275,15 @@ class OverlayView: NSView {
         ]
         return Dictionary(uniqueKeysWithValues: handlers.map { ($0.tool, $0) })
     }()
-    /// Last tool the user explicitly picked — persisted across app launches.
-    private static var lastUsedTool: AnnotationTool = {
-        if let raw = UserDefaults.standard.object(forKey: "lastUsedTool") as? Int,
-           let tool = AnnotationTool(rawValue: raw) {
-            return tool
-        }
-        return .arrow
-    }()
-    private static var shouldRememberLastTool: Bool {
-        UserDefaults.standard.object(forKey: "rememberLastTool") as? Bool ?? true
-    }
-    private static var initialTool: AnnotationTool {
-        shouldRememberLastTool ? lastUsedTool : .arrow
-    }
-    static func resetRememberedTool() {
-        lastUsedTool = .arrow
-        UserDefaults.standard.removeObject(forKey: "lastUsedTool")
-    }
-    /// Opt-in "Start captures in move mode": a capture starts with no
-    /// annotation tool armed, so dragging inside the selection moves it until
-    /// a tool is chosen. The remembered tool is still used by the standalone
-    /// editor and whenever the setting is off (the default).
-    static let startCapturesInMoveModeKey = "startCapturesInMoveMode"
-    static var startCapturesInMoveModeSetting: Bool {
-        UserDefaults.standard.object(forKey: startCapturesInMoveModeKey) as? Bool ?? false
-    }
-    /// Snapshot of the preference for the current capture (see `state`).
-    private var moveModeEnabledForCapture = OverlayView.startCapturesInMoveModeSetting
     private var hasChosenCaptureTool = false
     private var startsInSelectionMoveMode: Bool {
-        moveModeEnabledForCapture && !hasChosenCaptureTool
-            && !isEditorMode && !isRecording && !isScrollCapturing
+        !hasChosenCaptureTool && !isEditorMode && !isRecording && !isScrollCapturing
     }
-    var currentTool: AnnotationTool = {
-        OverlayView.initialTool
-    }() {
+
+    var currentTool: AnnotationTool = .arrow {
         didSet {
             hasChosenCaptureTool = true
             if currentTool != .measure { isAwaitingMeasureReference = false }
-            // Persist drawing tool choices; skip transient/mode tools
-            if OverlayView.shouldRememberLastTool && currentTool != .select && currentTool != .loupe {
-                OverlayView.lastUsedTool = currentTool
-                UserDefaults.standard.set(currentTool.rawValue, forKey: "lastUsedTool")
-            }
         }
     }
     var currentColor: NSColor = {
@@ -1231,6 +1188,14 @@ class OverlayView: NSView {
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleToolbarColorsChanged),
             name: .toolbarColorsDidChange, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(handleToolbarOrderChanged),
+            name: .toolbarOrderDidChange, object: nil)
+    }
+
+    @objc private func handleToolbarOrderChanged() {
+        rebuildToolbarLayout()
+        needsDisplay = true
     }
 
     @objc private func handleToolbarColorsChanged() {
@@ -5786,7 +5751,7 @@ class OverlayView: NSView {
                 }
                 rx = max(bounds.minX + 4, min(rx, bounds.maxX - rightSize.width - 4))
 
-                ry = anchorRect.maxY - rightSize.height
+                ry = isRecording ? anchorRect.maxY - rightSize.height : selectionRect.minY
                 ry = max(bounds.minY + 4, min(ry, bounds.maxY - rightSize.height - 4))
             }
 
@@ -6299,9 +6264,7 @@ class OverlayView: NSView {
                 }
             }
 
-            // Until a tool is explicitly chosen, dragging inside a fresh
-            // capture moves its bounds instead of creating an annotation, and
-            // no tool (e.g. a remembered color sampler) acts on any click.
+            // 未选标注工具时，拖动选区内部只移动选区。
             if startsInSelectionMoveMode {
                 if pointIsInSelection(point) {
                     isDraggingSelection = true
@@ -8130,12 +8093,7 @@ class OverlayView: NSView {
     private func handleToolbarButtonHover(_ action: ToolbarButtonAction, hovered: Bool, strip: ToolbarStripView?) {
         if isToolbarMoveDragActive { return }
         if hovered {
-            let btn = strip?.buttonViews.first { bv in
-                // Compare by identity — find the button that triggered the hover
-                if case .tool(let t1) = bv.action, case .tool(let t2) = action { return t1 == t2 }
-                // For non-tool actions, compare string representation
-                return "\(bv.action)" == "\(action)"
-            }
+            let btn = strip?.buttonViews.first { $0.action == action }
             hoveredTooltip = toolbarTooltipText(for: action, base: btn?.tooltipText)
             hoveredTooltipButtonView = btn
         } else {
@@ -8844,18 +8802,23 @@ class OverlayView: NSView {
             redo()
         case .copy:
             overlayDelegate?.overlayViewDidConfirm()
+        case .confirm:
+            guard state == .selected else { break }
+            commitTextFieldIfNeeded()
+            overlayDelegate?.overlayViewDidRequestQuickSave()
         case .save:
             overlayDelegate?.overlayViewDidRequestSave()
         case .upload:
             #if !OFFLINE
             let confirmEnabled = UserDefaults.standard.bool(forKey: "uploadConfirmEnabled")
             if confirmEnabled {
-                let provider = UserDefaults.standard.string(forKey: "uploadProvider") ?? "imgbb"
+                let provider = UploadProvider.current
                 let title: String
                 switch provider {
-                case "gdrive": title = L("Upload to Google Drive?")
-                case "s3": title = L("Upload to S3?")
-                default: title = L("Upload to imgbb.com?")
+                case .gdrive: title = L("Upload to Google Drive?")
+                case .s3: title = L("Upload to S3?")
+                case .imgbb: title = L("Upload to imgbb.com?")
+                case .webdav: title = L("Upload") + " · WebDAV?"
                 }
                 let alert = NSAlert()
                 alert.messageText = title
@@ -9949,9 +9912,7 @@ class OverlayView: NSView {
                 }
             }
         case 36, 76:  // Return / numpad Enter — quick capture (respects quickCaptureMode setting)
-            if textEditView == nil, state == .selected {
-                overlayDelegate?.overlayViewDidRequestQuickSave()
-            }
+            if textEditView == nil { handleToolbarAction(.confirm) }
         case 51, 117:  // Backspace / Forward-Delete — remove selected annotation(s)
             guard textEditView == nil, state == .selected, !selectedAnnotations.isEmpty else { break }
             for ann in selectedAnnotations {
@@ -10873,7 +10834,7 @@ class OverlayView: NSView {
         undoStack.removeAll()
         redoStack.removeAll()
         currentAnnotation = nil
-        currentTool = OverlayView.initialTool
+        currentTool = .arrow
         hasChosenCaptureTool = false
         isDraggingSelection = false
         numberCounter = 0

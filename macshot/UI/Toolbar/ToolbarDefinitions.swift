@@ -2,12 +2,13 @@ import Cocoa
 
 extension Notification.Name {
     static let toolbarColorsDidChange = Notification.Name("toolbarColorsDidChange")
+    static let toolbarOrderDidChange = Notification.Name("toolbarOrderDidChange")
 }
 
 // Toolbar buttons drawn directly in the OverlayView (not a separate window).
 // This avoids window-level z-order issues and matches Flameshot's look.
 
-enum ToolbarButtonAction {
+enum ToolbarButtonAction: Equatable {
     case tool(AnnotationTool)
     case color
     case sizeDisplay
@@ -21,6 +22,7 @@ enum ToolbarButtonAction {
     case beautify
     case beautifyStyle
     case cancel
+    case confirm
     case moveSelection
     case adjustSelection
     case delayCapture
@@ -43,6 +45,73 @@ enum ToolbarButtonAction {
     case webcam
     case recordSettings  // recording mode: open format/FPS/when-done popover
     case effects  // image effects (CIFilter adjustments + presets)
+}
+
+extension ToolbarButtonAction {
+    var orderID: String? {
+        switch self {
+        case .tool(let tool): return "tool-\(tool.rawValue)"
+        case .color: return "color"
+        case .undo: return "undo"
+        case .redo: return "redo"
+        case .copy: return "copy"
+        case .save: return "save"
+        case .pin: return "pin"
+        case .ocr: return "ocr"
+        case .beautify: return "beautify"
+        case .moveSelection: return "moveSelection"
+        case .upload: return "upload"
+        case .share: return "share"
+        case .removeBackground: return "removeBackground"
+        case .invertColors: return "invertColors"
+        case .translate: return "translate"
+        case .record: return "record"
+        case .detach: return "detach"
+        case .scrollCapture: return "scrollCapture"
+        case .effects: return "effects"
+        default: return nil
+        }
+    }
+}
+
+enum ToolbarOrder: String {
+    case bottom = "bottomToolbarOrder"
+    case right = "rightToolbarOrder"
+
+    func apply(to buttons: [ToolbarButton]) -> [ToolbarButton] {
+        guard let saved = UserDefaults.standard.stringArray(forKey: rawValue) else { return buttons }
+
+        // 只给当前可用的按钮排序，缺少排序记录的按钮按默认顺序追加。
+        var remaining = Dictionary(uniqueKeysWithValues: buttons.compactMap { button in
+            button.action.orderID.map { ($0, button) }
+        })
+        let ordered = saved.compactMap { remaining.removeValue(forKey: $0) }
+        return ordered + buttons.filter { button in
+            guard let id = button.action.orderID else { return true }
+            return remaining[id] != nil
+        }
+    }
+
+    var settingsButtons: [ToolbarButton] {
+        let buttons: [ToolbarButton]
+        switch self {
+        case .bottom:
+            buttons = ToolbarLayout.bottomButtons(selectedTool: nil, selectedColor: .systemRed, includeHidden: true)
+        case .right:
+            buttons = ToolbarLayout.rightButtons(includeHidden: true)
+        }
+        return buttons.filter { $0.action.orderID != nil }
+    }
+
+    func save(_ buttons: [ToolbarButton]) {
+        UserDefaults.standard.set(buttons.compactMap { $0.action.orderID }, forKey: rawValue)
+        NotificationCenter.default.post(name: .toolbarOrderDidChange, object: nil)
+    }
+
+    func reset() {
+        UserDefaults.standard.removeObject(forKey: rawValue)
+        NotificationCenter.default.post(name: .toolbarOrderDidChange, object: nil)
+    }
 }
 
 struct ToolbarButton {
@@ -404,7 +473,7 @@ class ToolbarLayout {
     static func bottomButtons(
         selectedTool: AnnotationTool?, selectedColor: NSColor, beautifyEnabled: Bool = false,
         beautifyStyleIndex: Int = 0, hasAnnotations: Bool = false, isRecording: Bool = false,
-        effectsActive: Bool = false
+        effectsActive: Bool = false, includeHidden: Bool = false
     ) -> [ToolbarButton] {
         // Hide the bottom bar entirely while recording
         if isRecording { return [] }
@@ -457,7 +526,7 @@ class ToolbarLayout {
 
         for (tool, symbol, tip) in tools {
             // Skip if disabled
-            if let enabledRawValues = enabledRawValues, !enabledRawValues.contains(tool.rawValue) {
+            if !includeHidden, let enabledRawValues, !enabledRawValues.contains(tool.rawValue) {
                 continue
             }
             var btn = ToolbarButton(action: .tool(tool), sfSymbol: symbol, tooltip: tip)
@@ -486,7 +555,7 @@ class ToolbarLayout {
 
         let enabledActions = ToolbarActionPreferences.enabledRawValuesAfterMigration()
         for action in ToolbarCustomAction.bottomToolbarActions {
-            guard ToolbarActionPreferences.isEnabled(action, in: enabledActions) else { continue }
+            guard includeHidden || ToolbarActionPreferences.isEnabled(action, in: enabledActions) else { continue }
             if let button = action.makeToolbarButton(
                 beautifyEnabled: beautifyEnabled,
                 effectsActive: effectsActive,
@@ -496,14 +565,14 @@ class ToolbarLayout {
             }
         }
 
-        return buttons
+        return ToolbarOrder.bottom.apply(to: buttons)
     }
 
     // Right toolbar items (output actions + cancel + delay)
     static func rightButtons(
         beautifyEnabled: Bool = false, beautifyStyleIndex: Int = 0, hasAnnotations: Bool = false,
         translateEnabled: Bool = false, isRecording: Bool = false,
-        isEditorMode: Bool = false
+        isEditorMode: Bool = false, includeHidden: Bool = false
     ) -> [ToolbarButton] {
         var buttons: [ToolbarButton] = []
 
@@ -575,10 +644,8 @@ class ToolbarLayout {
 
         let enabledActions = ToolbarActionPreferences.enabledRawValuesAfterMigration()
 
-        // Cancel, move-selection, editor — not shown in editor window
+        // Move-selection and detach only apply to the capture overlay.
         if !isEditorMode {
-            buttons.append(
-                ToolbarButton(action: .cancel, sfSymbol: "xmark", tooltip: L("Cancel")))
             buttons.append(
                 ToolbarButton(
                     action: .moveSelection, sfSymbol: "arrow.up.and.down.and.arrow.left.and.right",
@@ -607,7 +674,7 @@ class ToolbarLayout {
         buttons.append(saveBtn)
 
         for action in ToolbarCustomAction.rightToolbarActions {
-            guard ToolbarActionPreferences.isEnabled(action, in: enabledActions) else { continue }
+            guard includeHidden || ToolbarActionPreferences.isEnabled(action, in: enabledActions) else { continue }
             if let button = action.makeToolbarButton(
                 translateEnabled: translateEnabled,
                 isRecording: isRecording,
@@ -617,6 +684,10 @@ class ToolbarLayout {
             }
         }
 
-        return buttons
+        if !isEditorMode {
+            buttons.append(ToolbarButton(action: .cancel, sfSymbol: "xmark", tooltip: L("Cancel")))
+            buttons.append(ToolbarButton(action: .confirm, sfSymbol: "checkmark", tooltip: L("Done")))
+        }
+        return ToolbarOrder.right.apply(to: buttons)
     }
 }

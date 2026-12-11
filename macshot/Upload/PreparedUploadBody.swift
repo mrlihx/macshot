@@ -76,10 +76,20 @@ enum UploadJob {
 
 enum UploadTransport {
     final class ProgressDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-        private let progress: @MainActor @Sendable (Double) -> Void
+        private let progress: (@MainActor @Sendable (Double) -> Void)?
+        private let followsRedirects: Bool
         nonisolated private let lock = NSLock()
         nonisolated(unsafe) private var active = true
-        nonisolated init(progress: @escaping @MainActor @Sendable (Double) -> Void) { self.progress = progress }
+        nonisolated init(progress: (@MainActor @Sendable (Double) -> Void)?, followsRedirects: Bool = true) {
+            self.progress = progress
+            self.followsRedirects = followsRedirects
+        }
+
+        nonisolated func urlSession(_ session: URLSession, task: URLSessionTask,
+                                    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                                    completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(followsRedirects ? request : nil)
+        }
         nonisolated func finish() { lock.lock(); active = false; lock.unlock() }
         nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
                                     totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
@@ -88,14 +98,16 @@ enum UploadTransport {
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 lock.lock(); let deliver = active; lock.unlock()
-                if deliver { progress(fraction) }
+                if deliver { progress?(fraction) }
             }
         }
     }
 
     static func upload(session: URLSession, request: URLRequest, body: PreparedUploadBody,
-                       progress: (@MainActor @Sendable (Double) -> Void)?) async throws -> (Data, HTTPURLResponse) {
-        let delegate = progress.map { ProgressDelegate(progress: $0) }
+                       progress: (@MainActor @Sendable (Double) -> Void)?,
+                       followsRedirects: Bool = true) async throws -> (Data, HTTPURLResponse) {
+        let delegate = progress != nil || !followsRedirects
+            ? ProgressDelegate(progress: progress, followsRedirects: followsRedirects) : nil
         defer { delegate?.finish(); withExtendedLifetime(body) {} }
         let (data, response) = try await session.upload(for: request, fromFile: body.url, delegate: delegate)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }

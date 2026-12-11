@@ -395,7 +395,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Radi s AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 i drugim S3-kompatibilnim uslugama. Podržava slike i videozapise.";
 "Configure S3 in Preferences" = "Konfigurirajte S3 u Postavkama";
 "Sign in to Google Drive in Preferences" = "Prijavite se na Google Drive u Postavkama";
-"Video upload requires Google Drive or S3" = "Učitavanje videa zahtijeva Google Drive ili S3";
+"Video upload requires Google Drive or S3" = "Učitavanje videa zahtijeva Google Drive ili S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "Vrati u hrpu nakon zatvaranja uređivača";
 "  Click on preview:" = "  Klik na pregled:";
 "  When opened in Editor:" = "  Pri otvaranju u uređivaču:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Zatraži pristup API-ju…";
+"Toolbar Order" = "Redoslijed alata";
+"Maintained by" = "Održava";
+"Password:" = "Lozinka:";
+"Only local upload records are cleared." = "Brišu se samo lokalni zapisi o prijenosu.";

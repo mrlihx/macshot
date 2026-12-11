@@ -387,7 +387,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "با AWS S3، Cloudflare R2، MinIO، DigitalOcean Spaces، Backblaze B2 و سایر سرویس‌های سازگار با S3 کار می‌کند. از تصاویر و ویدیوها پشتیبانی می‌کند.";
 "Configure S3 in Preferences" = "پیکربندی S3 در تنظیمات";
 "Sign in to Google Drive in Preferences" = "ورود به Google Drive در تنظیمات";
-"Video upload requires Google Drive or S3" = "بارگذاری ویدیو نیاز به Google Drive یا S3 دارد";
+"Video upload requires Google Drive or S3" = "بارگذاری ویدیو نیاز به Google Drive یا S3 / WebDAV دارد";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -929,3 +929,11 @@
 "Return to stack when editor closes" = "بازگشت به پشته پس از بستن ویرایشگر";
 "  Click on preview:" = "  کلیک روی پیش‌نمایش:";
 "  When opened in Editor:" = "  هنگام باز شدن در ویرایشگر:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "درخواست دسترسی به API…";
+"Toolbar Order" = "ترتیب نوار ابزار";
+"Maintained by" = "نگهداری توسط";
+"Password:" = "گذرواژه:";
+"Only local upload records are cleared." = "فقط سوابق محلی بارگذاری پاک می‌شوند.";

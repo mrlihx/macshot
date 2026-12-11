@@ -1412,19 +1412,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         let focusedWindowPID = previousApp?.processIdentifier
         resolveFocusedWindowTitleAsync(for: focusedWindowPID, sessionID: sessionID)
 
-        // When "remember last tool" is off, clear persisted effects/beautify
-        // so new OverlayView instances start clean.
-        let rememberTool = UserDefaults.standard.object(forKey: "rememberLastTool") as? Bool ?? true
-        if !rememberTool {
-            OverlayView.resetRememberedTool()
-            UserDefaults.standard.removeObject(forKey: "effectsPreset")
-            UserDefaults.standard.removeObject(forKey: "effectsBrightness")
-            UserDefaults.standard.removeObject(forKey: "effectsContrast")
-            UserDefaults.standard.removeObject(forKey: "effectsSaturation")
-            UserDefaults.standard.removeObject(forKey: "effectsSharpness")
-            UserDefaults.standard.set(false, forKey: "beautifyEnabled")
-        }
-
         // Clean up stale overlays without consuming previousApp — we just set it.
         measureCaptureTiming("dismiss stale overlays") {
             dismissOverlays(refocusPreviousApp: false)
@@ -2416,45 +2403,41 @@ class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         }
         toast.show(status: "Uploading...")
 
-        let provider = UserDefaults.standard.string(forKey: "uploadProvider") ?? "imgbb"
+        let provider = UploadProvider.current
 
-        if provider == "gdrive" && !GoogleDriveUploader.shared.isSignedIn {
+        if provider == .gdrive && !GoogleDriveUploader.shared.isSignedIn {
             toast.showError(message: "Google Drive not signed in")
             return
         }
 
-        if provider == "s3" && !S3Uploader.shared.isConfigured {
+        if provider == .s3 && !S3Uploader.shared.isConfigured {
             toast.showError(message: "S3 not configured. Check Settings.")
             return
         }
 
-        if provider == "gdrive" {
-            GoogleDriveUploader.shared.uploadImage(image) { result in
-                switch result {
-                case .success(let link):
-                    let pasteboard = NSPasteboard.general
-                    pasteboard.clearContents()
-                    pasteboard.setString(link, forType: .string)
-                    toast.showSuccess(link: link, deleteURL: "")
-                case .failure(let error):
-                    toast.showError(message: error.localizedDescription)
-                }
+        let progress: @MainActor @Sendable (Double) -> Void = { fraction in
+            toast.updateProgress(fraction)
+        }
+        let complete: (Result<String, Error>) -> Void = { result in
+            switch result {
+            case .success(let link):
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString(link, forType: .string)
+                toast.showSuccess(link: link, deleteURL: "")
+            case .failure(let error):
+                toast.showError(message: error.localizedDescription)
             }
-        } else if provider == "s3" {
-            S3Uploader.shared.uploadImage(image, progress: { fraction in
-                toast.updateProgress(fraction)
-            }) { result in
-                switch result {
-                case .success(let link):
-                    let pasteboard = NSPasteboard.general
-                    pasteboard.clearContents()
-                    pasteboard.setString(link, forType: .string)
-                    toast.showSuccess(link: link, deleteURL: "")
-                case .failure(let error):
-                    toast.showError(message: error.localizedDescription)
-                }
-            }
-        } else {
+        }
+
+        switch provider {
+        case .gdrive:
+            GoogleDriveUploader.shared.uploadImage(image, completion: complete)
+        case .s3:
+            S3Uploader.shared.uploadImage(image, progress: progress, completion: complete)
+        case .webdav:
+            WebDAVUploader.uploadImage(image, progress: progress, completion: complete)
+        case .imgbb:
             ImageUploader.upload(image: image) { result in
                 switch result {
                 case .success(let uploadResult):
@@ -2462,12 +2445,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
                     pasteboard.clearContents()
                     pasteboard.setString(uploadResult.link, forType: .string)
 
-                    var uploads = UserDefaults.standard.array(forKey: "imgbbUploads") as? [[String: String]] ?? []
-                    uploads.append([
-                        "deleteURL": uploadResult.deleteURL,
-                        "link": uploadResult.link,
-                    ])
-                    UserDefaults.standard.set(uploads, forKey: "imgbbUploads")
+                    UploadHistory.record(.init(provider: .imgbb, link: uploadResult.link,
+                                               deleteURL: uploadResult.deleteURL))
 
                     toast.showSuccess(link: uploadResult.link, deleteURL: uploadResult.deleteURL)
                 case .failure(let error):

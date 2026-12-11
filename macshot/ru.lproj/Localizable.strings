@@ -395,7 +395,7 @@
 "Works with AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2, and other S3-compatible services. Supports images and videos." = "Работает с AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 и другими S3-совместимыми сервисами. Поддерживает изображения и видео.";
 "Configure S3 in Preferences" = "Настройте S3 в Настройках";
 "Sign in to Google Drive in Preferences" = "Войдите в Google Drive в Настройках";
-"Video upload requires Google Drive or S3" = "Загрузка видео требует Google Drive или S3";
+"Video upload requires Google Drive or S3" = "Загрузка видео требует Google Drive или S3 / WebDAV";
 
 /* Preferences - About */
 "macshot" = "macshot";
@@ -927,3 +927,11 @@
 "Return to stack when editor closes" = "Вернуть в стопку после закрытия редактора";
 "  Click on preview:" = "  Клик по превью:";
 "  When opened in Editor:" = "  При открытии в редакторе:";
+
+"Alibaba Cloud Machine Translation" = "Alibaba Cloud Machine Translation";
+"Baidu General Text Translation" = "Baidu General Text Translation";
+"Apply for API Access…" = "Запросить доступ к API…";
+"Toolbar Order" = "Порядок инструментов";
+"Maintained by" = "Сопровождение";
+"Password:" = "Пароль:";
+"Only local upload records are cleared." = "Удаляются только локальные записи о загрузках.";
