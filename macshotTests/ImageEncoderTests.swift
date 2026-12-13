@@ -180,6 +180,36 @@ final class ImageEncoderTests: XCTestCase {
         XCTAssertEqual(try clipboardTypes(format: .png, optIn: true), [.png, .tiff], "PNG is never listed twice")
     }
 
+    func testClipboardCompletionWaitsForImageData() async {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let image = ImageProbe.quadrantImage(width: 16, height: 12)
+        let copied = await withCheckedContinuation { continuation in
+            ImageEncoder.copyToClipboard(image, pasteboard: pasteboard) {
+                continuation.resume(returning: $0)
+            }
+            XCTAssertNil(pasteboard.data(forType: .png))
+        }
+        XCTAssertTrue(copied)
+        XCTAssertNotNil(pasteboard.data(forType: .png))
+    }
+
+    func testClipboardCompletionReportsAnInterveningWrite() async {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let image = ImageProbe.quadrantImage(width: 16, height: 12)
+        let copied = await withCheckedContinuation { continuation in
+            ImageEncoder.copyToClipboard(image, pasteboard: pasteboard) {
+                continuation.resume(returning: $0)
+            }
+            pasteboard.clearContents()
+            pasteboard.setString("new copy", forType: .string)
+        }
+        XCTAssertFalse(copied)
+        XCTAssertEqual(pasteboard.string(forType: .string), "new copy")
+        XCTAssertNil(pasteboard.data(forType: .png))
+    }
+
     func testClipboardWriteKeepsFlavorOrderAndDataWithoutAFileURL() throws {
         var prepared: ImageEncoder.PreparedImage?
         try withDefaults(["imageFormat": "jpeg"]) {
@@ -190,7 +220,7 @@ final class ImageEncoderTests: XCTestCase {
         defer { pasteboard.releaseGlobally() }
         pasteboard.setString("stale", forType: .string)
         let changeCount = pasteboard.changeCount
-        ImageEncoder.writeImagePasteboard(pasteboard, representations: representations)
+        XCTAssertTrue(ImageEncoder.writeImagePasteboard(pasteboard, representations: representations))
         XCTAssertEqual(pasteboard.changeCount, changeCount + 1, "one copy is one clipboard change (#483)")
         XCTAssertNil(pasteboard.string(forType: .string), "the previous contents are cleared")
         // AppKit adds legacy aliases (e.g. "Apple PNG pasteboard type"); the UTIs keep our order.
@@ -200,6 +230,19 @@ final class ImageEncoderTests: XCTestCase {
         for representation in representations {
             XCTAssertEqual(pasteboard.data(forType: representation.type), representation.data)
         }
+    }
+
+    func testClipboardWriteRequiresPNGAndReplacesPreviousImage() {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let previous = Data([1, 2])
+        let next = Data([3, 4])
+        XCTAssertTrue(ImageEncoder.writeImagePasteboard(pasteboard, representations: [(.png, previous)]))
+        let changeCount = pasteboard.changeCount
+        XCTAssertFalse(ImageEncoder.writeImagePasteboard(pasteboard, representations: [(.tiff, next)]))
+        XCTAssertEqual(pasteboard.changeCount, changeCount)
+        XCTAssertTrue(ImageEncoder.writeImagePasteboard(pasteboard, representations: [(.png, next)]))
+        XCTAssertEqual(pasteboard.data(forType: .png), next)
     }
 
     func testWebPKeepsSemiTransparentColorsInsteadOfDarkeningThem() throws {

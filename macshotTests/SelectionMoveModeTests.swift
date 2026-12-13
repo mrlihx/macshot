@@ -108,8 +108,6 @@ final class SelectionMoveModeTests: XCTestCase {
             let view = makeOverlay()
             XCTAssertFalse(view.toolHasOptionsRow)
             view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
-            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
-            XCTAssertFalse(view.toolHasOptionsRow)
             view.reset()
             view.applySelection(selection)
             XCTAssertEqual(view.currentTool, .pencil)
@@ -119,6 +117,22 @@ final class SelectionMoveModeTests: XCTestCase {
             drag(next, from: NSPoint(x: 140, y: 120), to: NSPoint(x: 175, y: 145))
             XCTAssertEqual(next.selectionRect, selection)
             XCTAssertEqual(next.annotations.first?.tool, .pencil)
+        }
+    }
+
+    func testRememberingAnExplicitlyClearedToolRestoresMoveMode() {
+        withDefaults(settings.merging(["rememberLastTool": true, "lastUsedTool": nil]) { _, new in new }) {
+            let view = makeOverlay()
+            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
+            view.handleToolbarAction(.tool(.pencil), togglesSelectedTool: true)
+
+            view.reset()
+            view.applySelection(selection)
+            XCTAssertFalse(view.toolHasOptionsRow)
+            let next = makeOverlay()
+            drag(next, from: NSPoint(x: 140, y: 120), to: NSPoint(x: 175, y: 145))
+            XCTAssertEqual(next.selectionRect, selection.offsetBy(dx: 35, dy: 25))
+            XCTAssertTrue(next.annotations.isEmpty)
         }
     }
 

@@ -78,6 +78,7 @@ protocol OverlayWindowControllerDelegate: AnyObject {
     func overlayDidRequestAccessibilityPermission(_ controller: OverlayWindowController)
     func overlayDidRequestInputMonitoringPermission(_ controller: OverlayWindowController)
     func overlayDidBeginSelection(_ controller: OverlayWindowController)
+    func overlayHasSelectionOnAnotherScreen(_ controller: OverlayWindowController) -> Bool
     func overlayDidChangeSelection(_ controller: OverlayWindowController, globalRect: NSRect)
     func overlayDidRemoteResizeSelection(_ controller: OverlayWindowController, globalRect: NSRect)
     func overlayDidFinishRemoteResize(_ controller: OverlayWindowController, globalRect: NSRect)
@@ -87,6 +88,7 @@ protocol OverlayWindowControllerDelegate: AnyObject {
 }
 
 extension OverlayWindowControllerDelegate {
+    func overlayHasSelectionOnAnotherScreen(_ controller: OverlayWindowController) -> Bool { false }
     func overlayDidRequestRestoreLastSelection(_ controller: OverlayWindowController) {}
     func overlayDidRequestCopyScrollCapture(_ controller: OverlayWindowController) {
         overlayDidRequestStopScrollCapture(controller)
@@ -140,6 +142,7 @@ class OverlayWindowController {
     /// capture sessions, so async work (OCR) only acts if the session that
     /// started it is still live.
     private var sessionGeneration = 0
+    private var copyInProgress = false
     /// Text + QR recognition for the OCR action. Calls back on any queue.
     var recognizeTextAndQRCodes: (CGImage, @escaping (OCRScanResult) -> Void) -> Void = { cgImage, completion in
         DispatchQueue.global(qos: .userInitiated).async {
@@ -444,6 +447,7 @@ class OverlayWindowController {
     /// composition cache survives `orderOut`).
     func dismiss() {
         sessionGeneration &+= 1
+        copyInProgress = false
         saveSelectionIfNeeded()
         overlayView?.reset()
         overlayView?.screenshotImage = nil
@@ -467,6 +471,7 @@ class OverlayWindowController {
     /// dead and a new one must be constructed.
     func tearDown() {
         sessionGeneration &+= 1
+        copyInProgress = false
         overlayView?.reset()
         overlayView?.overlayDelegate = nil
         overlayWindow?.contentView = nil
@@ -607,12 +612,30 @@ extension OverlayWindowController: OverlayViewDelegate {
         overlayDelegate?.overlayDidChangeSelection(self, globalRect: globalRect)
     }
 
+    var overlayViewHasSelectionOnAnotherScreen: Bool {
+        overlayDelegate?.overlayHasSelectionOnAnotherScreen(self) ?? false
+    }
+
     func overlayViewDidCancel() {
         dismiss()
         overlayDelegate?.overlayDidCancel(self)
     }
 
     func overlayViewDidConfirm() {
+        completeCapture(using: .copyImage)
+    }
+
+    func overlayViewDidDoubleClickToCopy() {
+        // 全局划词工具可能在双击时备份并恢复剪贴板。等这次操作结束再写入截图。
+        completeCapture(using: .copyImage, copyAfter: .now() + .milliseconds(120))
+    }
+
+    func overlayViewDidRequestQuickSave() {
+        completeCapture(using: .current)
+    }
+
+    private func completeCapture(using mode: QuickCaptureMode, copyAfter: DispatchTime? = nil) {
+        guard !copyInProgress else { return }
         // Snapshot post-processing config before dismissing (view will be torn down)
         let hasEffects = overlayView?.effectsActive ?? false
         let effectsCfg = overlayView?.effectsConfig ?? ImageEffectsConfig()
@@ -623,8 +646,11 @@ extension OverlayWindowController: OverlayViewDelegate {
         // Capture the composited image (screenshot + annotations baked in).
         // This is a single render — no double capture.
         guard let compositedImage = captureRegion() else {
-            dismiss()
-            overlayDelegate?.overlayDidCancel(self)
+            if mode.shouldCopyImage {
+                overlayView?.showOverlayError(L("Could not copy the screenshot. Try again."))
+            } else {
+                overlayViewDidCancel()
+            }
             return
         }
 
@@ -649,10 +675,6 @@ extension OverlayWindowController: OverlayViewDelegate {
             annotationData = nil
         }
 
-        // Dismiss immediately — user is free to continue working
-        playCopySound()
-        dismiss()
-
         // Apply post-processing if needed
         var finalImage = compositedImage
         if hasEffects {
@@ -673,10 +695,48 @@ extension OverlayWindowController: OverlayViewDelegate {
             finalImage = BeautifyRenderer.render(image: beautifyInput, config: beautifyCfg)
         }
 
-        // Copy button / Cmd+C always copies to clipboard
-        ImageEncoder.copyToClipboard(finalImage)
+        let image = finalImage
+        let windowTitle = capturedWindowTitle
+        let appName = mode.shouldSave ? resolvedAppName() : nil
+        let generation = sessionGeneration
+        let finishCapture: @MainActor (Bool) -> Void = { [weak self] copied in
+            guard let self, self.sessionGeneration == generation else { return }
+            self.copyInProgress = false
+            if mode.shouldCopyImage {
+                self.timingMark?("capture clipboard PNG verified=\(copied)")
+            }
+            guard copied else {
+                self.overlayView?.showOverlayError(L("Could not copy the screenshot. Try again."))
+                return
+            }
+            self.playCopySound()
+            self.dismiss()
+            self.overlayDelegate?.overlayDidConfirm(self, capturedImage: image, annotationData: annotationData)
+            if mode.shouldSave {
+                // 存储并复制图片时，文件路径不能覆盖剪贴板中的截图。
+                ImageSaveService.saveToConfiguredFolder(
+                    image, windowTitle: windowTitle, appName: appName,
+                    copyPathToClipboard: mode.shouldCopyImage ? false : mode.copyPathOverride)
+            }
+        }
 
-        overlayDelegate?.overlayDidConfirm(self, capturedImage: finalImage, annotationData: annotationData)
+        guard mode.shouldCopyImage else {
+            finishCapture(true)
+            return
+        }
+        copyInProgress = true
+        // 复制成功再收起选区。等待期间取消截图时，旧结果不能写入剪贴板。
+        let copyImage = { [weak self] in
+            guard let self, self.sessionGeneration == generation else { return }
+            ImageEncoder.copyToClipboard(image, shouldWrite: { [weak self] in
+                self?.sessionGeneration == generation
+            }, completion: finishCapture)
+        }
+        if let copyAfter, copyAfter > .now() {
+            DispatchQueue.main.asyncAfter(deadline: copyAfter) { copyImage() }
+        } else {
+            copyImage()
+        }
     }
 
     func overlayViewDidRequestPin() {
@@ -997,74 +1057,6 @@ extension OverlayWindowController: OverlayViewDelegate {
                 }
             }
         }
-    }
-
-    func overlayViewDidRequestQuickSave() {
-        let appName = resolvedAppName()
-        // Snapshot post-processing config before dismissing
-        let hasEffects = overlayView?.effectsActive ?? false
-        let effectsCfg = overlayView?.effectsConfig ?? ImageEffectsConfig()
-        let hasBeautify = overlayView?.beautifyEnabled ?? false
-        let beautifyCfg = overlayView?.beautifyConfig ?? BeautifyConfig()
-        let snapWindowImg = overlayView?.snappedWindowImage
-
-        guard let compositedImage = captureRegion() else {
-            dismiss()
-            overlayDelegate?.overlayDidCancel(self)
-            return
-        }
-
-        // Snapshot annotations + selection rect before dismiss
-        let snapshotAnns = overlayView?.annotations ?? []
-        let snapshotSel = overlayView?.selectionRect ?? .zero
-
-        // Snapshot annotation data — use snapped window image for clean corners
-        let hasAnnotations = overlayView?.annotations.contains(where: { $0.isMovable }) ?? false
-        let annotationData: CaptureAnnotationData?
-        if hasAnnotations || hasEffects || hasBeautify {
-            let rawImage: NSImage? = (beautifyCfg.isWindowSnap && snapWindowImg != nil)
-                ? snapWindowImg : overlayView?.captureSelectedRegionRaw()
-            if let raw = rawImage {
-                annotationData = snapshotAnnotationData(rawImage: raw)
-            } else {
-                annotationData = nil
-            }
-        } else {
-            annotationData = nil
-        }
-
-        dismiss()
-
-        // Apply post-processing
-        var image = compositedImage
-        if hasEffects { image = ImageEffects.apply(to: image, config: effectsCfg) }
-        if hasBeautify {
-            var beautifyInput = image
-            if beautifyCfg.isWindowSnap, let snapWindowImg {
-                let snapped = compositeAnnotationsOnSnappedWindow(
-                    snapWindowImg, annotations: snapshotAnns, selectionRect: snapshotSel)
-                beautifyInput = hasEffects ? ImageEffects.apply(to: snapped, config: effectsCfg) : snapped
-            }
-            image = BeautifyRenderer.render(image: beautifyInput, config: beautifyCfg)
-        }
-
-        let mode = QuickCaptureMode.current
-
-        if mode.shouldCopyImage {
-            ImageEncoder.copyToClipboard(image)
-        }
-        playCopySound()
-
-        overlayDelegate?.overlayDidConfirm(self, capturedImage: image, annotationData: annotationData)
-
-        if mode.shouldSave {
-            ImageSaveService.saveToConfiguredFolder(
-                image,
-                windowTitle: capturedWindowTitle,
-                appName: appName,
-                copyPathToClipboard: mode.copyPathOverride)
-        }
-        // In do-nothing mode, the image is still passed to the delegate for the thumbnail.
     }
 
     func overlayViewDidRequestFileSave() {

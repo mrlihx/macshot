@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "चयन के किनारों को छवि की सीमाओं पर स्नैप करें";
 "Capture mouse cursor in screenshot" = "स्क्रीनशॉट में माउस कर्सर कैप्चर करें";
 "Double-click selection to copy" = "कॉपी करने के लिए चयन पर डबल-क्लिक करें";
+"Could not copy the screenshot. Try again." = "स्क्रीनशॉट कॉपी नहीं हो सका। फिर से कोशिश करें।";
 "Hide capture instructions" = "कैप्चर निर्देश छिपाएँ";
 "Disable shadow outside selection" = "चयन के बाहर छाया अक्षम करें";
 "Show shortcuts in tooltips" = "टूलटिप में शॉर्टकट दिखाएँ";

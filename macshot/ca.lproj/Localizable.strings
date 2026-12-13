@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "Ajustar les vores de la selecció als límits de la imatge";
 "Capture mouse cursor in screenshot" = "Capturar el cursor del ratolí a la captura";
 "Double-click selection to copy" = "Doble clic a la selecció per copiar";
+"Could not copy the screenshot. Try again." = "No s’ha pogut copiar la captura de pantalla. Torna-ho a provar.";
 "Hide capture instructions" = "Amagar les instruccions de captura";
 "Disable shadow outside selection" = "Desactivar l'ombra fora de la selecció";
 "Show shortcuts in tooltips" = "Mostrar dreceres als consells d'eina";

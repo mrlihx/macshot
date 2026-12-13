@@ -256,6 +256,7 @@
 "Builds the target app's accessibility tree in Element mode. Disable this if a browser or Electron app becomes slow or has input issues." = "Gumagawa ng accessibility tree ng target app sa Element mode. I-disable ito kung mabagal ang browser o Electron app o may mga problema sa input.";
 "Capture mouse cursor in screenshot" = "Isama ang cursor ng mouse sa screenshot";
 "Double-click selection to copy" = "I-double-click ang pinili upang kopyahin";
+"Could not copy the screenshot. Try again." = "Hindi nakopya ang screenshot. Subukan muli.";
 "Hide capture instructions" = "Itago ang mga tagubilin sa pagkuha ng screenshot";
 "Disable shadow outside selection" = "I-disable ang anino sa labas ng pinili";
 "Show shortcuts in tooltips" = "Ipakita ang mga shortcut sa mga tooltip";

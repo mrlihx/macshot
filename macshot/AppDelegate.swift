@@ -3698,6 +3698,10 @@ extension AppDelegate: OverlayWindowControllerDelegate {
             autoScrolling: autoScrolling)
     }
 
+    func overlayHasSelectionOnAnotherScreen(_ controller: OverlayWindowController) -> Bool {
+        overlayControllers.contains { $0 !== controller && $0.hasSelection }
+    }
+
     func overlayDidBeginSelection(_ controller: OverlayWindowController) {
         captureTimingTrace?.mark("user began selection")
         // The user committed to one screen. Also drop the auto-translate flag on

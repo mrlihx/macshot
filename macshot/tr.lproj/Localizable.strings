@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "Seçim kenarlarını görüntü sınırlarına yapıştır";
 "Capture mouse cursor in screenshot" = "Ekran görüntüsünde fare imlecini yakala";
 "Double-click selection to copy" = "Kopyalamak için seçime çift tıkla";
+"Could not copy the screenshot. Try again." = "Ekran görüntüsü kopyalanamadı. Tekrar deneyin.";
 "Hide capture instructions" = "Yakalama talimatlarını gizle";
 "Disable shadow outside selection" = "Seçim dışındaki gölgeyi devre dışı bırak";
 "Show shortcuts in tooltips" = "Kısayolları ipuçlarında göster";

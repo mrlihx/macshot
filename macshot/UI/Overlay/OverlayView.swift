@@ -7,7 +7,9 @@ protocol OverlayViewDelegate: AnyObject {
     func overlayViewDidFinishSelection(_ rect: NSRect)
     func overlayViewSelectionDidChange(_ rect: NSRect)
     func overlayViewDidCancel()
+    var overlayViewHasSelectionOnAnotherScreen: Bool { get }
     func overlayViewDidConfirm()
+    func overlayViewDidDoubleClickToCopy()
     func overlayViewDidRequestSave()
     func overlayViewDidRequestSaveAs()
     func overlayViewDidRequestPin()
@@ -37,6 +39,8 @@ protocol OverlayViewDelegate: AnyObject {
 }
 
 extension OverlayViewDelegate {
+    var overlayViewHasSelectionOnAnotherScreen: Bool { false }
+    func overlayViewDidDoubleClickToCopy() { overlayViewDidConfirm() }
     func overlayViewDidRequestRestoreLastSelection() {}
     /// ⌘C during scroll capture: stop and put the stitched image on the
     /// clipboard whatever the capture mode. Plain Stop by default.
@@ -7204,15 +7208,11 @@ class OverlayView: NSView {
                 commitTextFieldIfNeeded()
                 doubleClickUndoBaseline = undoStack.count
             }
-            guard pointIsInSelection(point) else {
-                // Outside selection: no drawing occurred — just confirm.
+            if !pointIsInSelection(point) {
                 doubleClickUndoBaseline = nil
                 textToolDoubleClickCopyDeadline = 0
-                overlayDelegate?.overlayViewDidConfirm()
-                return true
             }
-            // Cancel any in-progress annotation from this second click, and
-            // copy on mouse-up unless the pointer moves first (a drag).
+            // 选区内外都等第二次松开后再复制，避免按键尚未释放就切回原窗口。
             currentAnnotation = nil
             pendingDoubleClickCopy = (event, point)
             return true
@@ -7251,7 +7251,7 @@ class OverlayView: NSView {
         // Clear caches so the confirm renders without the popped annotations.
         cachedCompositedImage = nil
         cachedAnnotationLayer = nil
-        overlayDelegate?.overlayViewDidConfirm()
+        overlayDelegate?.overlayViewDidDoubleClickToCopy()
     }
 
     /// The second click moved: replay it as an ordinary single click so the
@@ -7576,6 +7576,19 @@ class OverlayView: NSView {
     override func rightMouseDown(with event: NSEvent) {
         if isRecognizingText { return }
         let point = convert(event.locationInWindow, from: nil)
+
+        if !isEditorMode && !isRecording && !isScrollCapturing {
+            if state == .selected && !pointIsInSelection(point) {
+                overlayDelegate?.overlayViewDidCancel()
+                return
+            }
+            if state == .idle && overlayDelegate?.overlayViewHasSelectionOnAnotherScreen == true {
+                if !remoteSelectionRect.contains(point) {
+                    overlayDelegate?.overlayViewDidCancel()
+                }
+                return
+            }
+        }
 
         // Text Fill/Outline color picking handled by ToolOptionsRowView
 
@@ -8805,6 +8818,9 @@ class OverlayView: NSView {
             if deselect {
                 currentTool = .arrow
                 hasChosenCaptureTool = false
+                if Self.remembersLastCaptureTool {
+                    UserDefaults.standard.removeObject(forKey: "lastUsedTool")
+                }
             } else {
                 activateTool(tool)
                 if !isEditorMode && Self.remembersLastCaptureTool {

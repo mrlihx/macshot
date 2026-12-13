@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "چسباندن لبه‌های انتخاب به مرزهای تصویر";
 "Capture mouse cursor in screenshot" = "ضبط نشانگر موس در تصویر صفحه";
 "Double-click selection to copy" = "دوبار کلیک روی انتخاب برای کپی";
+"Could not copy the screenshot. Try again." = "کپی کردن تصویر صفحه ممکن نبود. دوباره تلاش کنید.";
 "Hide capture instructions" = "پنهان کردن راهنمای تصویربرداری";
 "Disable shadow outside selection" = "غیرفعال کردن سایه خارج از انتخاب";
 "Show shortcuts in tooltips" = "نمایش میانبرها در راهنمای ابزار";

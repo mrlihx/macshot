@@ -237,6 +237,7 @@
 "Builds the target app's accessibility tree in Element mode. Disable this if a browser or Electron app becomes slow or has input issues." = "Costruisce l’albero di accessibilità dell’app target in modalità Elemento. Disabilita se un browser o un’app Electron diventa lento o ha problemi di input.";
 "Capture mouse cursor in screenshot" = "Cattura il cursore del mouse nello screenshot";
 "Double-click selection to copy" = "Doppio clic sulla selezione per copiare";
+"Could not copy the screenshot. Try again." = "Impossibile copiare l’istantanea dello schermo. Riprova.";
 "Hide capture instructions" = "Nascondi istruzioni di cattura";
 "Disable shadow outside selection" = "Disattiva l'ombra fuori dalla selezione";
 "Show shortcuts in tooltips" = "Mostra le scorciatoie nei suggerimenti";

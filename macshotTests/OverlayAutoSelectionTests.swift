@@ -247,6 +247,7 @@ final class RecordingOverlayDelegate: OverlayViewDelegate {
     var ocrRequests = 0
     var quickSaveRequests = 0
     var confirms = 0
+    var doubleClickCopies = 0
     var cancels = 0
     var enterRecordingRequests = 0
     var scrollCaptureRects: [NSRect] = []
@@ -254,6 +255,10 @@ final class RecordingOverlayDelegate: OverlayViewDelegate {
     func overlayViewDidRequestOCR() { ocrRequests += 1 }
     func overlayViewDidRequestQuickSave() { quickSaveRequests += 1 }
     func overlayViewDidConfirm() { confirms += 1 }
+    func overlayViewDidDoubleClickToCopy() {
+        doubleClickCopies += 1
+        overlayViewDidConfirm()
+    }
     func overlayViewDidCancel() { cancels += 1 }
     func overlayViewDidRequestEnterRecordingMode() { enterRecordingRequests += 1 }
     func overlayViewDidRequestScrollCapture(rect: NSRect) { scrollCaptureRects.append(rect) }

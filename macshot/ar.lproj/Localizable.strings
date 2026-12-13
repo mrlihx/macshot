@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "محاذاة حواف التحديد إلى حدود الصورة";
 "Capture mouse cursor in screenshot" = "التقاط مؤشر الفأرة في لقطة الشاشة";
 "Double-click selection to copy" = "النقر المزدوج على التحديد للنسخ";
+"Could not copy the screenshot. Try again." = "تعذّر نسخ لقطة الشاشة. حاول مرة أخرى.";
 "Hide capture instructions" = "إخفاء تعليمات الالتقاط";
 "Disable shadow outside selection" = "تعطيل الظل خارج التحديد";
 "Show shortcuts in tooltips" = "عرض الاختصارات في التلميحات";

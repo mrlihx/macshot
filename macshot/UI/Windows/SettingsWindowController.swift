@@ -63,6 +63,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     private var rememberToolCheckbox: NSButton!
     // rememberSelectionCheckbox removed — selection is always saved for "Capture Last Area"
     private var thumbnailCheckbox: NSButton!
+    private var thumbnailOptionsStack: NSStackView!
     private var thumbnailAutoDismissStepper: NSStepper!
     private var thumbnailAutoDismissField: NSTextField!
     private var thumbnailStackingPopup: NSPopUpButton!
@@ -115,7 +116,9 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     private var clipboardFormatCheckbox: NSButton!
     private var qualitySlider: NSSlider!
     private var qualityLabel: NSTextField!
-    private var qualityRowLabel: NSTextField!
+    private var qualityRow: NSView!
+    private var clipboardFormatRow: NSView!
+    private var clipboardFormatNoteRow: NSView!
     private var downscaleRetinaCheckbox: NSButton!
     private var translationProviderPopup: NSPopUpButton!
     private var translationAppleDetails: NSStackView!
@@ -864,6 +867,12 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
             stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
         }
 
+        thumbnailOptionsStack = NSStackView()
+        thumbnailOptionsStack.orientation = .vertical
+        thumbnailOptionsStack.alignment = .leading
+        thumbnailOptionsStack.spacing = 6
+        thumbnailOptionsStack.detachesHiddenViews = true
+
         // Thumbnail auto-dismiss stepper
         thumbnailAutoDismissField = NSTextField()
         thumbnailAutoDismissField.isEditable = false
@@ -882,8 +891,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         dismissNote.font = NSFont.systemFont(ofSize: 11)
         dismissNote.textColor = .secondaryLabelColor
 
-        stack.addArrangedSubview(indented(labeledRow(L("  Dismiss after:"), controls: [thumbnailAutoDismissField!, thumbnailAutoDismissStepper!, dismissNote])))
-        stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(labeledRow(L("  Dismiss after:"), controls: [thumbnailAutoDismissField!, thumbnailAutoDismissStepper!, dismissNote])))
 
         // Thumbnail stacking popup
         thumbnailStackingPopup = NSPopUpButton()
@@ -891,8 +899,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         thumbnailStackingPopup.target = self
         thumbnailStackingPopup.action = #selector(thumbnailStackingChanged(_:))
 
-        stack.addArrangedSubview(indented(labeledRow(L("  Multiple previews:"), controls: [thumbnailStackingPopup!])))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(labeledRow(L("  Multiple previews:"), controls: [thumbnailStackingPopup!])))
 
         // Click on the preview image itself
         thumbnailClickActionPopup = NSPopUpButton()
@@ -908,8 +915,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         }
         thumbnailClickActionPopup.target = self
         thumbnailClickActionPopup.action = #selector(thumbnailClickActionChanged(_:))
-        stack.addArrangedSubview(indented(labeledRow(L("  Click on preview:"), controls: [thumbnailClickActionPopup!])))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(labeledRow(L("  Click on preview:"), controls: [thumbnailClickActionPopup!])))
 
         // What happens to the preview while it is open in the editor
         thumbnailEditBehaviorPopup = NSPopUpButton()
@@ -924,15 +930,13 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         }
         thumbnailEditBehaviorPopup.target = self
         thumbnailEditBehaviorPopup.action = #selector(thumbnailEditBehaviorChanged(_:))
-        stack.addArrangedSubview(indented(labeledRow(L("  When opened in Editor:"), controls: [thumbnailEditBehaviorPopup!])))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(labeledRow(L("  When opened in Editor:"), controls: [thumbnailEditBehaviorPopup!])))
 
         thumbnailCornerPopup = NSPopUpButton()
         thumbnailCornerPopup.addItems(withTitles: [L("Bottom Right"), L("Bottom Left"), L("Top Right"), L("Top Left")])
         thumbnailCornerPopup.target = self
         thumbnailCornerPopup.action = #selector(thumbnailCornerChanged(_:))
-        stack.addArrangedSubview(indented(labeledRow(L("  Position:"), controls: [thumbnailCornerPopup!])))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(labeledRow(L("  Position:"), controls: [thumbnailCornerPopup!])))
 
         let sizeSlider = NSSlider(value: UserDefaults.standard.object(forKey: "thumbnailScale") as? Double ?? 1.0,
                                    minValue: 0.5, maxValue: 2.0, target: self, action: #selector(thumbnailScaleChanged(_:)))
@@ -941,16 +945,17 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         thumbnailScaleLabel = NSTextField(labelWithString: scalePercentString(sizeSlider.doubleValue))
         thumbnailScaleLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         thumbnailScaleLabel.textColor = .secondaryLabelColor
-        stack.addArrangedSubview(indented(labeledRow(L("  Preview size:"), controls: [sizeSlider, thumbnailScaleLabel])))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(labeledRow(L("  Preview size:"), controls: [sizeSlider, thumbnailScaleLabel])))
 
         thumbnailLetterboxCheckbox = NSButton(
             checkboxWithTitle: L("Fit image in preview (letterbox)"),
             target: self,
             action: #selector(thumbnailLetterboxChanged(_:))
         )
-        stack.addArrangedSubview(indented(thumbnailLetterboxCheckbox))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+        thumbnailOptionsStack.addArrangedSubview(indented(thumbnailLetterboxCheckbox))
+
+        stack.addArrangedSubview(thumbnailOptionsStack)
+        stack.setCustomSpacing(8, after: thumbnailOptionsStack)
 
         stack.addArrangedSubview(indented(snapGuidesCheckbox))
         stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
@@ -1046,13 +1051,15 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
 
         clipboardFormatCheckbox = NSButton(checkboxWithTitle: L("Also copy to the clipboard in this format"),
                                            target: self, action: #selector(clipboardFormatChanged(_:)))
-        stack.addArrangedSubview(indented(clipboardFormatCheckbox))
+        clipboardFormatRow = indented(clipboardFormatCheckbox)
+        stack.addArrangedSubview(clipboardFormatRow)
         stack.setCustomSpacing(2, after: stack.arrangedSubviews.last!)
 
         let clipboardFormatNote = NSTextField(labelWithString: L("PNG is always included so every app can paste"))
         clipboardFormatNote.font = NSFont.systemFont(ofSize: 10)
         clipboardFormatNote.textColor = .tertiaryLabelColor
-        stack.addArrangedSubview(indented(clipboardFormatNote))
+        clipboardFormatNoteRow = indented(clipboardFormatNote)
+        stack.addArrangedSubview(clipboardFormatNoteRow)
         stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
 
         // Quality (applies to lossy formats: JPEG, HEIC, WebP, AVIF)
@@ -1067,18 +1074,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         qualityLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         qualityLabel.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
-        qualityRowLabel = NSTextField(labelWithString: L("Quality:"))
-        qualityRowLabel.font = NSFont.systemFont(ofSize: 13)
-        qualityRowLabel.alignment = .right
-        qualityRowLabel.translatesAutoresizingMaskIntoConstraints = false
-        qualityRowLabel.widthAnchor.constraint(equalToConstant: 140).isActive = true
-
-        let qualityRow = NSStackView(views: [qualityRowLabel, qualitySlider, qualityLabel])
-        qualityRow.orientation = .horizontal
-        qualityRow.spacing = 8
-        qualityRow.alignment = .centerY
-        qualityRow.translatesAutoresizingMaskIntoConstraints = false
-
+        qualityRow = labeledRow(L("Quality:"), controls: [qualitySlider, qualityLabel])
         stack.addArrangedSubview(qualityRow)
         stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
 
@@ -2997,6 +2993,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
 
         let thumbnail = UserDefaults.standard.object(forKey: "showFloatingThumbnail") as? Bool ?? true
         thumbnailCheckbox.state = thumbnail ? .on : .off
+        thumbnailOptionsStack.isHidden = !thumbnail
         thumbnailLetterboxCheckbox.state = UserDefaults.standard.bool(forKey: "thumbnailLetterbox") ? .on : .off
 
         let autoDismiss = UserDefaults.standard.object(forKey: "thumbnailAutoDismiss") as? Int ?? 5
@@ -3148,12 +3145,10 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
 
     private func updateQualityVisibility() {
         let raw = imageFormatPopup.selectedItem?.representedObject as? String
-        let hasQuality = raw.flatMap(ImageEncoder.Format.init(rawValue:))?.hasQuality ?? false
-        qualitySlider.isEnabled = hasQuality
-        qualityLabel.textColor = hasQuality ? .labelColor : .tertiaryLabelColor
-        qualityRowLabel.textColor = hasQuality ? .labelColor : .tertiaryLabelColor
-        // PNG is already on the clipboard, so the option only matters for other formats.
-        clipboardFormatCheckbox.isEnabled = raw.flatMap(ImageEncoder.Format.init(rawValue:)).map { $0 != .png } ?? false
+        let format = raw.flatMap(ImageEncoder.Format.init(rawValue:)) ?? .png
+        qualityRow.isHidden = !format.hasQuality
+        clipboardFormatRow.isHidden = format == .png
+        clipboardFormatNoteRow.isHidden = format == .png || clipboardFormatCheckbox.state != .on
     }
 
     private func selectImageFormat(_ format: ImageEncoder.Format) {
@@ -3214,7 +3209,9 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         UserDefaults.standard.set(sender.state == .on, forKey: OverlayView.rememberLastCaptureToolKey)
     }
     @objc private func thumbnailChanged(_ sender: NSButton) {
-        UserDefaults.standard.set(sender.state == .on, forKey: "showFloatingThumbnail")
+        let enabled = sender.state == .on
+        UserDefaults.standard.set(enabled, forKey: "showFloatingThumbnail")
+        thumbnailOptionsStack.isHidden = !enabled
     }
     @objc private func thumbnailAutoDismissChanged(_ sender: NSStepper) {
         thumbnailAutoDismissField.integerValue = sender.integerValue
@@ -3302,6 +3299,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     }
     @objc private func clipboardFormatChanged(_ sender: NSButton) {
         UserDefaults.standard.set(sender.state == .on, forKey: "clipboardIncludesImageFormat")
+        updateQualityVisibility()
     }
     @objc private func downscaleRetinaChanged(_ sender: NSButton) {
         UserDefaults.standard.set(sender.state == .on, forKey: "downscaleRetina")

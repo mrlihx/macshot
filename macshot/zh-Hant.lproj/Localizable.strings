@@ -935,3 +935,5 @@
 "Maintained by" = "維護者";
 "Password:" = "密碼:";
 "Only local upload records are cleared." = "僅清除本機上傳記錄。";
+
+"Could not copy the screenshot. Try again." = "無法將截圖拷貝到剪貼簿，請再試一次。";

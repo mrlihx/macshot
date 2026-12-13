@@ -935,3 +935,5 @@
 "Maintained by" = "维护者";
 "Password:" = "密码:";
 "Only local upload records are cleared." = "仅清空本机上传记录。";
+
+"Could not copy the screenshot. Try again." = "无法将截图复制到剪贴板，请重试。";

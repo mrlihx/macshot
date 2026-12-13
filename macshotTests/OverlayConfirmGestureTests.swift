@@ -10,6 +10,7 @@ final class OverlayConfirmGestureTests: XCTestCase {
     private let settings: [String: Any?] = [
         "captureSnapMode": OverlayView.SnapMode.off.rawValue,
         "doubleClickToCopy": true,
+        QuickCaptureMode.userDefaultsKey: QuickCaptureMode.saveToFile.rawValue,
     ]
 
     private func makeSelectedOverlay() -> (OverlayView, RecordingOverlayDelegate) {
@@ -69,7 +70,7 @@ final class OverlayConfirmGestureTests: XCTestCase {
         }
     }
 
-    func testDoubleClickWithoutMovingStillCopies() {
+    func testDoubleClickCopiesEvenWhenQuickCaptureSaves() {
         withDefaults(settings) {
             let (view, delegate) = makeSelectedOverlay()
             view.currentTool = .arrow
@@ -80,11 +81,13 @@ final class OverlayConfirmGestureTests: XCTestCase {
             view.mouseUp(with: mouse(.leftMouseUp, at: point, clickCount: 2))
 
             XCTAssertEqual(delegate.confirms, 1)
+            XCTAssertEqual(delegate.quickSaveRequests, 0)
+            XCTAssertEqual(delegate.doubleClickCopies, 1)
             XCTAssertTrue(view.annotations.isEmpty)
         }
     }
 
-    func testDoubleClickWithANumberToolCopiesWithoutTheFirstClicksNumber() {
+    func testDoubleClickWithANumberToolConfirmsWithoutTheFirstClicksNumber() {
         withDefaults(settings) {
             let (view, delegate) = makeSelectedOverlay()
             view.currentTool = .number
@@ -95,7 +98,20 @@ final class OverlayConfirmGestureTests: XCTestCase {
             view.mouseUp(with: mouse(.leftMouseUp, at: point, clickCount: 2))
 
             XCTAssertEqual(delegate.confirms, 1)
-            XCTAssertTrue(view.annotations.isEmpty, "the first click's number is rewound before copying")
+            XCTAssertTrue(view.annotations.isEmpty, "the first click's number is rewound before confirming")
+        }
+    }
+
+    func testDoubleClickOutsideSelectionCopiesAfterMouseUp() {
+        withDefaults(settings) {
+            let (view, delegate) = makeSelectedOverlay()
+            let point = NSPoint(x: 4, y: 4)
+            view.mouseDown(with: mouse(.leftMouseDown, at: point, clickCount: 2))
+
+            XCTAssertEqual(delegate.confirms, 0)
+            view.mouseUp(with: mouse(.leftMouseUp, at: point, clickCount: 2))
+            XCTAssertEqual(delegate.confirms, 1)
+            XCTAssertEqual(delegate.quickSaveRequests, 0)
         }
     }
 
@@ -117,6 +133,20 @@ final class OverlayConfirmGestureTests: XCTestCase {
 
             XCTAssertEqual(delegate.confirms, 0)
             XCTAssertEqual(view.annotations.count, 1)
+        }
+    }
+
+    func testRightClickOnlyCancelsOutsideTheSelection() {
+        withDefaults(settings) {
+            let (view, delegate) = makeSelectedOverlay()
+            view.rightMouseDown(with: mouse(.rightMouseDown, at: NSPoint(x: 100, y: 100)))
+            view.rightMouseUp(with: mouse(.rightMouseUp, at: NSPoint(x: 100, y: 100)))
+            XCTAssertEqual(view.state, .selected)
+            XCTAssertEqual(delegate.cancels, 0)
+
+            view.rightMouseDown(with: mouse(.rightMouseDown, at: NSPoint(x: 4, y: 4)))
+            XCTAssertEqual(delegate.cancels, 1)
+            XCTAssertEqual(delegate.confirms, 0)
         }
     }
 

@@ -1,3 +1,4 @@
+import Cocoa
 import XCTest
 
 final class CloudTranslationTests: XCTestCase {
@@ -8,6 +9,33 @@ final class CloudTranslationTests: XCTestCase {
             TranslationService.targetLanguage = "ja"
             XCTAssertEqual(TranslationService.targetLanguage, "ja")
         }
+    }
+
+    @MainActor
+    func testTranslatedGlyphsFillTheOCRLineHeight() throws {
+        let canvas = try XCTUnwrap(CGContext(data: nil, width: 200, height: 24, bitsPerComponent: 8,
+            bytesPerRow: 800, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let annotation = Annotation(tool: .translateOverlay,
+            startPoint: CGPoint(x: 0, y: 3), endPoint: CGPoint(x: 200, y: 21),
+            color: .black, strokeWidth: 0)
+        annotation.text = "MacShot 4.5.1"
+        annotation.fontSize = 22
+
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        annotation.draw(in: NSGraphicsContext(cgContext: canvas, flipped: false))
+        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(canvas.makeImage()))
+        let inkRows = (0..<24).filter { y in
+            (0..<200).contains { x in
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                return color.alphaComponent > 0.8 && color.redComponent > 0.5
+            }
+        }
+        let first = try XCTUnwrap(inkRows.first)
+        let last = try XCTUnwrap(inkRows.last)
+        XCTAssertGreaterThanOrEqual(last - first + 1, 12)
+        XCTAssertLessThanOrEqual(last - first + 1, 18)
     }
 
     func testAlibabaBatchUsesResponseIDsInsteadOfResponseOrder() throws {

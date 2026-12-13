@@ -256,6 +256,7 @@
 "Builds the target app's accessibility tree in Element mode. Disable this if a browser or Electron app becomes slow or has input issues." = "Membina pokok aksesibilitas aplikasi sasaran dalam Mod Elemen. Lumpuhkan ini jika penyegerak atau aplikasi Electron menjadi perlahan atau mempunyai masukan input.";
 "Capture mouse cursor in screenshot" = "Tangkap kursor tetikus dalam tangkapan skrin";
 "Double-click selection to copy" = "Dwiklik pilihan untuk menyalin";
+"Could not copy the screenshot. Try again." = "Tangkapan skrin tidak dapat disalin. Cuba lagi.";
 "Hide capture instructions" = "Sembunyikan arahan tangkapan skrin";
 "Disable shadow outside selection" = "Lumpuhkan bayang di luar pilihan";
 "Show shortcuts in tooltips" = "Tunjuk pintasan dalam tooltip";

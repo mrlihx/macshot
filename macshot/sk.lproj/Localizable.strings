@@ -261,6 +261,7 @@
 "Builds the target app's accessibility tree in Element mode. Disable this if a browser or Electron app becomes slow or has input issues." = "Vytvára strom dostupnosti cieľovej aplikácie v režime prvkov. Zakážte, ak sa prehliadač alebo Electron aplikácia stane pomalým alebo má problémy s vstupom.";
 "Capture mouse cursor in screenshot" = "Zachytiť kurzor myši na snímke obrazovky";
 "Double-click selection to copy" = "Kopírovať dvojklikom na výber";
+"Could not copy the screenshot. Try again." = "Snímku obrazovky sa nepodarilo skopírovať. Skúste to znova.";
 "Hide capture instructions" = "Skryť pokyny pri snímaní";
 "Use window title in saved filename" = "Použiť názov okna v názve súboru";
 "Hide menu bar icon" = "Skryť ikonu v lište menu";

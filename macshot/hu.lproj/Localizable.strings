@@ -251,6 +251,7 @@
 "Snap selection edges to image boundaries" = "Kijelölés széleinek illesztése a kép határaihoz";
 "Capture mouse cursor in screenshot" = "Egérmutató rögzítése a képernyőképen";
 "Double-click selection to copy" = "Dupla kattintás a kijelölésre a másoláshoz";
+"Could not copy the screenshot. Try again." = "Nem sikerült másolni a képernyőképet. Próbáld újra.";
 "Hide capture instructions" = "Rögzítési útmutató elrejtése";
 "Disable shadow outside selection" = "Árnyék letiltása a kijelölésen kívül";
 "Show shortcuts in tooltips" = "Gyorsbillentyűk megjelenítése a buboréksúgókban";

@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "הצמד את קצות הבחירה לגבולות התמונה";
 "Capture mouse cursor in screenshot" = "לכוד סמן עכבר בצילום מסך";
 "Double-click selection to copy" = "לחיצה כפולה על הבחירה להעתקה";
+"Could not copy the screenshot. Try again." = "לא ניתן היה להעתיק את צילום המסך. נסו שוב.";
 "Hide capture instructions" = "הסתר הוראות צילום";
 "Disable shadow outside selection" = "השבת הצללה מחוץ לבחירה";
 "Show shortcuts in tooltips" = "הצג קיצורים בתיאורי כלים";

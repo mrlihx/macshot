@@ -242,6 +242,7 @@
 "Snap selection edges to image boundaries" = "নির্বাচনের প্রান্তগুলি ছবির সীমানায় স্ন্যাপ করুন";
 "Capture mouse cursor in screenshot" = "স্ক্রিনশটে মাউস কার্সর ক্যাপচার করুন";
 "Double-click selection to copy" = "কপি করতে নির্বাচনে ডাবল-ক্লিক করুন";
+"Could not copy the screenshot. Try again." = "স্ক্রিনশট কপি করা যায়নি। আবার চেষ্টা করুন।";
 "Hide capture instructions" = "ক্যাপচার নির্দেশাবলী লুকান";
 "Disable shadow outside selection" = "নির্বাচনের বাইরে ছায়া নিষ্ক্রিয় করুন";
 "Show shortcuts in tooltips" = "টুলটিপে শর্টকাট দেখান";

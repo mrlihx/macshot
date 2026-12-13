@@ -243,20 +243,29 @@ enum ImageEncoder {
         UserDefaults.standard.bool(forKey: "clipboardIncludesImageFormat")
     }
 
-    static func copyToClipboard(_ image: NSImage) {
-        let pasteboard = NSPasteboard.general
+    static func copyToClipboard(
+        _ image: NSImage, pasteboard: NSPasteboard = .general,
+        shouldWrite: @escaping @MainActor () -> Bool = { true },
+        completion: (@MainActor (Bool) -> Void)? = nil
+    ) {
         let generation = beginClipboardCopy()
         let changeCount = pasteboard.changeCount
         let includeFormat = clipboardIncludesImageFormat
-        guard let prepared = try? PreparedImage(image) else { return }
+        guard let prepared = try? PreparedImage(image) else {
+            completion?(false)
+            return
+        }
 
         DispatchQueue.global(qos: .userInitiated).async {
             let representations = clipboardRepresentations(for: prepared, includeConfiguredFormat: includeFormat)
-            guard !representations.isEmpty else { return }
-
             DispatchQueue.main.async {
-                guard isCurrentClipboardCopy(generation), pasteboard.changeCount == changeCount else { return }
-                writeImagePasteboard(pasteboard, representations: representations)
+                guard !representations.isEmpty, shouldWrite(),
+                      isCurrentClipboardCopy(generation), pasteboard.changeCount == changeCount else {
+                    completion?(false)
+                    return
+                }
+                let copied = writeImagePasteboard(pasteboard, representations: representations)
+                completion?(copied)
             }
         }
     }
@@ -296,16 +305,20 @@ enum ImageEncoder {
         return generation == clipboardGeneration
     }
 
+    @discardableResult
     static func writeImagePasteboard(
         _ pasteboard: NSPasteboard,
         representations: [(type: NSPasteboard.PasteboardType, data: Data)]
-    ) {
-        // declareTypes clears the pasteboard itself. A clearContents() before it
-        // counts as a second change, and clipboard managers that watch
-        // changeCount recorded every copy twice (#483).
-        pasteboard.declareTypes(representations.map(\.type), owner: nil)
-        for representation in representations {
-            pasteboard.setData(representation.data, forType: representation.type)
+    ) -> Bool {
+        guard let png = representations.first(where: { $0.type == .png })?.data, !png.isEmpty else { return false }
+        let item = NSPasteboardItem()
+        for (type, data) in representations {
+            guard item.setData(data, forType: type) else { return false }
         }
+
+        // 先准备完整的图片，再作为同一个条目发布，避免读到只有格式声明的截图。
+        let changeCount = pasteboard.clearContents()
+        guard pasteboard.writeObjects([item]) else { return false }
+        return pasteboard.data(forType: .png) == png && pasteboard.changeCount == changeCount
     }
 }

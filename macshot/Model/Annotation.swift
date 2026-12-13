@@ -1,4 +1,5 @@
 import Cocoa
+import CoreText
 
 enum AnnotationTool: Int, CaseIterable {
     case pencil          // freeform draw
@@ -2559,35 +2560,32 @@ class Annotation {
         let luminance = 0.299 * r + 0.587 * g + 0.114 * b
         let textColor: NSColor = luminance > 0.55 ? .black : .white
 
-        // Fit text into the rect — start at stored fontSize, shrink if needed
-        let hPad: CGFloat = 3
-        let vPad: CGFloat = 2
-        let availW = rect.width - hPad * 2
-        let availH = rect.height - vPad * 2
-
-        var fs = max(8, fontSize)
-        var attrStr: NSAttributedString
-        repeat {
-            let font = NSFont.systemFont(ofSize: fs, weight: .medium)
-            attrStr = NSAttributedString(string: translatedText, attributes: [
+        // 按字形实际占用的范围适配 OCR 框，避免行距把整行译文压小。
+        let lineText = translatedText.split(whereSeparator: \.isNewline).joined(separator: " ")
+        let textRect = rect.insetBy(dx: 1, dy: 1)
+        guard !lineText.isEmpty else { return }
+        func makeLine(size: CGFloat) -> CTLine {
+            let font = NSFont.systemFont(ofSize: size, weight: .medium)
+            return CTLineCreateWithAttributedString(NSAttributedString(string: lineText, attributes: [
                 .font: font,
-                .foregroundColor: textColor,
-            ])
-            let needed = attrStr.boundingRect(
-                with: NSSize(width: availW, height: .greatestFiniteMagnitude),
-                options: [.usesLineFragmentOrigin, .usesFontLeading]
-            )
-            if needed.height <= availH || fs <= 8 { break }
-            fs -= 1
-        } while fs > 8
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): textColor.cgColor,
+            ]))
+        }
 
-        // Draw text top-aligned within the block
-        let textRect = NSRect(
-            x: rect.minX + hPad,
-            y: rect.minY + vPad,
-            width: availW,
-            height: availH
-        )
-        attrStr.draw(with: textRect, options: [.usesLineFragmentOrigin, .usesFontLeading])
+        let fontSize = max(8, self.fontSize)
+        let preferred = makeLine(size: fontSize)
+        let preferredBounds = CTLineGetBoundsWithOptions(preferred, .useGlyphPathBounds)
+        let width = max(preferredBounds.maxX, CGFloat(CTLineGetTypographicBounds(preferred, nil, nil, nil)))
+            - min(0, preferredBounds.minX)
+        let factor = min(1, textRect.width / max(1, width), textRect.height / max(1, preferredBounds.height))
+        let line = factor < 1 ? makeLine(size: fontSize * factor) : preferred
+        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        context.saveGState()
+        context.clip(to: rect)
+        context.textMatrix = .identity
+        context.textPosition = CGPoint(x: textRect.minX - min(0, ink.minX), y: textRect.midY - ink.midY)
+        CTLineDraw(line, context)
+        context.restoreGState()
     }
 }

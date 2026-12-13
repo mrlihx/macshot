@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="#安装">下载与安装</a> · <a href="https://github.com/sw33tLie/macshot/releases/latest">上游原版下载</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/CHANGELOG.md">上游更新日志</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/PRIVACY.md">隐私</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/SECURITY.md">安全</a>
+  <a href="#安装">下载与安装</a> · <a href="CHANGELOG.md">本项目更新日志</a> · <a href="https://github.com/sw33tLie/macshot/releases/latest">上游原版下载</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/CHANGELOG.md">上游更新日志</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/PRIVACY.md">隐私</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/SECURITY.md">安全</a>
 </p>
 
 <p align="center">
@@ -70,16 +70,15 @@ brew install --cask macshot
 
 1. 启动 macshot，在菜单栏找到应用图标。
 2. 按 `Cmd+Shift+X` 开始截图。
-3. 拖动框选区域，按需添加标注，再按 `Cmd+C` 复制。
+3. 拖动框选区域，按需添加标注。按 `Cmd+C` 或双击选区，将截图复制到系统剪贴板。点右侧「✓」或按回车，会按「设置 → 捕获 → 回车 / 快速捕获」执行。
 4. 按 `Esc` 取消。
 
 ## 本项目的改动
 
-**修改日期：** 2026-12-11<br>
-**版本：** 4.5.1
+当前发行版为 [4.5.2](https://github.com/mrlihx/macshot/releases/tag/v4.5.2)。详细改动见[更新日志](CHANGELOG.md#452---2026-12-13)。
 
 - **截图翻译** — 新增阿里云机器翻译通用版和百度通用文本翻译。进入「设置 → 捕获 → 翻译」，选择引擎并点击「申请开通 API…」。阿里云填写 AccessKey ID 和 Secret，百度填写 App ID 和密钥。翻译密钥加密保存在应用的本地沙盒。OCR 在本机运行，选用云端引擎时发送识别出的文字。未手动选过目标语言时默认翻译成简体中文。
-- **截图选区** — 默认从未选标注工具的状态开始，可在设置中开启记住上次的工具。按住选区内部可整体移动，拖动边角和边缘手柄可调整大小。选中标注工具后可在选区内绘制。
+- **截图选区** — 默认从未选标注工具的状态开始，可在「设置 → 捕获」开启「记住上次选择的工具」。未选工具时可拖动整个选区，涂鸦和其他标注会一起移动。拖动边角和边缘手柄可调整大小，选择标注工具后可在选区内绘制。
 - **截图工具栏** — 右侧控制条与选区底部对齐，空间不足时自动避让。底部依次为「取消」和「✓ 确定」，确定与回车使用同一套快速捕获设置。在「设置 → 工具 → 工具栏顺序」可分别调整底部和右侧工具栏的顺序，也可恢复默认。
 - **WebDAV 上传** — 支持截图和视频。进入「设置 → 上传」并选择 WebDAV，填写服务器上已存在的目录地址、账号和密码后保存。密码加密保存在应用的本地沙盒，旧版钥匙串中的 WebDAV 账号和密码需重新填写。公开访问地址可选，留空时复制 WebDAV 文件地址。
 - **上传设置与历史** — 上传页从顶部排列，按所选服务商显示对应配置。imgbb、Google Drive、S3 和 WebDAV 上传成功后会记录链接。历史列表右上角的「清除历史」只清空本机记录。
@@ -235,6 +234,12 @@ brew install --cask macshot
 截图和录屏需要 **录屏权限**。首次打开时，点击应用内的「打开屏幕录制设置」，在系统设置中为当前安装的 macshot 版本授权。macOS 提示「退出并重新打开」时，确认后再试。
 
 如果更新后系统显示已授权但截图仍然失败，可在「录屏与系统录音」中移除旧应用条目，重新添加当前安装的应用。若仍有问题，可使用应用权限面板显示的终端命令重置对应应用的隐私权限，然后重新启动并授权。
+
+---
+
+## 双击截图后粘贴的是旧内容
+
+在部分环境中，豆包的「AI 划词工具栏」会在双击后恢复此前的剪贴板内容，覆盖刚复制的截图。如果只在双击时偶尔遇到这个问题，可以先用右侧「✓」，并将「快速捕获」设置为「拷贝到剪贴板」。也可以临时关闭豆包「设置 → 通用 → AI 划词工具栏」中的「当选中文本时显示工具栏」做对照。
 
 ---
 

@@ -80,7 +80,8 @@ enum TranslateOverlay {
                                 color: bgColor, strokeWidth: 0
                             )
                             ann.text = translated
-                            ann.fontSize = max(8, viewH * 0.65)
+                            // OCR 框记录的是字形高度，字号需留出字体度量的空间。
+                            ann.fontSize = max(8, (viewH - padding * 2) * 1.4)
                             ann.groupID = groupID
                             annotations.append(ann)
                         }

@@ -934,3 +934,5 @@
 "Maintained by" = "Maintained by";
 "Password:" = "Password:";
 "Only local upload records are cleared." = "Only local upload records are cleared.";
+
+"Could not copy the screenshot. Try again." = "Could not copy the screenshot. Try again.";

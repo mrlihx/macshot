@@ -239,6 +239,7 @@
 "Snap selection edges to image boundaries" = "Aliniază marginile selecției la limitele imaginii";
 "Capture mouse cursor in screenshot" = "Capturează cursorul mouse-ului în captura de ecran";
 "Double-click selection to copy" = "Dublu-clic pe selecție pentru a copia";
+"Could not copy the screenshot. Try again." = "Nu s-a putut copia imaginea capturată. Încearcă din nou.";
 "Hide capture instructions" = "Ascunde instrucțiunile de captură";
 "Disable shadow outside selection" = "Dezactivează umbra în afara selecției";
 "Show shortcuts in tooltips" = "Afișează scurtăturile în sfaturi";
