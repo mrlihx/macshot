@@ -1,9 +1,7 @@
 import Cocoa
 import XCTest
 
-/// Gestures that confirm (copy) a capture must only fire when the user meant
-/// them: a drag is never a double-click, and a ⌘C another app injects right
-/// after a mouse-up is not a copy request.
+/// Capture confirmation through double-click, keyboard and toolbar gestures.
 @MainActor
 final class OverlayConfirmGestureTests: XCTestCase {
 
@@ -47,12 +45,9 @@ final class OverlayConfirmGestureTests: XCTestCase {
         return event
     }
 
-    // MARK: - Double-click to copy (#467)
+    // MARK: - Double-click to copy
 
-    /// Trackpad "tap to click" users drag with a double tap: the drag's
-    /// mouse-down arrives with clickCount 2. Every arrow drawn that way used
-    /// to copy the capture and stack another floating thumbnail.
-    func testDoubleTapDragDrawsAnAnnotationInsteadOfCopying() {
+    func testDragAfterDoubleClickDoesNotDrawAnAnnotation() {
         withDefaults(settings) {
             let (view, delegate) = makeSelectedOverlay()
             view.currentTool = .arrow
@@ -64,9 +59,8 @@ final class OverlayConfirmGestureTests: XCTestCase {
             view.mouseDragged(with: mouse(.leftMouseDragged, at: end, clickCount: 2))
             view.mouseUp(with: mouse(.leftMouseUp, at: end, clickCount: 2))
 
-            XCTAssertEqual(delegate.confirms, 0, "a drag is not a double-click")
-            XCTAssertEqual(view.annotations.count, 1)
-            XCTAssertEqual(view.annotations.first?.tool, .arrow)
+            XCTAssertEqual(delegate.doubleClickCopies, 1)
+            XCTAssertTrue(view.annotations.isEmpty)
         }
     }
 
@@ -102,22 +96,20 @@ final class OverlayConfirmGestureTests: XCTestCase {
         }
     }
 
-    func testDoubleClickOutsideSelectionCopiesAfterMouseUp() {
+    func testDoubleClickOutsideSelectionCopiesOnMouseDown() {
         withDefaults(settings) {
             let (view, delegate) = makeSelectedOverlay()
             let point = NSPoint(x: 4, y: 4)
             view.mouseDown(with: mouse(.leftMouseDown, at: point, clickCount: 2))
 
-            XCTAssertEqual(delegate.confirms, 0)
+            XCTAssertEqual(delegate.doubleClickCopies, 1)
             view.mouseUp(with: mouse(.leftMouseUp, at: point, clickCount: 2))
-            XCTAssertEqual(delegate.confirms, 1)
+            XCTAssertEqual(delegate.doubleClickCopies, 1)
             XCTAssertEqual(delegate.quickSaveRequests, 0)
         }
     }
 
-    /// A second click whose mouse-up never arrived must not make the next,
-    /// unrelated press copy the capture.
-    func testALostSecondClickMouseUpDoesNotTurnTheNextDragIntoACopy() {
+    func testNewPressCanDrawIfDoubleClickMouseUpNeverArrives() {
         withDefaults(settings) {
             let (view, delegate) = makeSelectedOverlay()
             view.currentTool = .arrow
@@ -131,7 +123,7 @@ final class OverlayConfirmGestureTests: XCTestCase {
             view.mouseDragged(with: mouse(.leftMouseDragged, at: end))
             view.mouseUp(with: mouse(.leftMouseUp, at: end))
 
-            XCTAssertEqual(delegate.confirms, 0)
+            XCTAssertEqual(delegate.doubleClickCopies, 1)
             XCTAssertEqual(view.annotations.count, 1)
         }
     }

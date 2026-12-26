@@ -245,6 +245,7 @@ enum ImageEncoder {
 
     static func copyToClipboard(
         _ image: NSImage, pasteboard: NSPasteboard = .general,
+        verifyAfter: DispatchTimeInterval? = nil,
         shouldWrite: @escaping @MainActor () -> Bool = { true },
         completion: (@MainActor (Bool) -> Void)? = nil
     ) {
@@ -265,7 +266,20 @@ enum ImageEncoder {
                     return
                 }
                 let copied = writeImagePasteboard(pasteboard, representations: representations)
-                completion?(copied)
+                guard copied, let verifyAfter,
+                      let png = representations.first(where: { $0.type == .png })?.data else {
+                    completion?(copied)
+                    return
+                }
+
+                // 划词工具可能在首次校验后恢复旧内容。发现变化时保留当前剪贴板。
+                let writtenChangeCount = pasteboard.changeCount
+                DispatchQueue.main.asyncAfter(deadline: .now() + verifyAfter) {
+                    let stillCopied = shouldWrite() && isCurrentClipboardCopy(generation)
+                        && pasteboard.data(forType: .png) == png
+                        && pasteboard.changeCount == writtenChangeCount
+                    completion?(stillCopied)
+                }
             }
         }
     }

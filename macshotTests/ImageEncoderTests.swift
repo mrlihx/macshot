@@ -210,6 +210,29 @@ final class ImageEncoderTests: XCTestCase {
         XCTAssertNil(pasteboard.data(forType: .png))
     }
 
+    @MainActor
+    func testDelayedClipboardVerificationPreservesContentThatReplacedScreenshot() async {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let image = ImageProbe.quadrantImage(width: 16, height: 12)
+        let finished = expectation(description: "Verify the clipboard after writing")
+        ImageEncoder.copyToClipboard(image, pasteboard: pasteboard, verifyAfter: .milliseconds(500)) { copied in
+            XCTAssertFalse(copied)
+            finished.fulfill()
+        }
+
+        for _ in 0..<200 {
+            if pasteboard.data(forType: .png) != nil { break }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertNotNil(pasteboard.data(forType: .png))
+        pasteboard.clearContents()
+        pasteboard.setString("replacement", forType: .string)
+
+        await fulfillment(of: [finished], timeout: 3)
+        XCTAssertEqual(pasteboard.string(forType: .string), "replacement")
+    }
+
     func testClipboardWriteKeepsFlavorOrderAndDataWithoutAFileURL() throws {
         var prepared: ImageEncoder.PreparedImage?
         try withDefaults(["imageFormat": "jpeg"]) {

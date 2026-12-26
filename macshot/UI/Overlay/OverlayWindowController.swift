@@ -626,15 +626,14 @@ extension OverlayWindowController: OverlayViewDelegate {
     }
 
     func overlayViewDidDoubleClickToCopy() {
-        // 全局划词工具可能在双击时备份并恢复剪贴板。等这次操作结束再写入截图。
-        completeCapture(using: .copyImage, copyAfter: .now() + .milliseconds(120))
+        completeCapture(using: .copyImage, verifyClipboardAfter: .milliseconds(150))
     }
 
     func overlayViewDidRequestQuickSave() {
         completeCapture(using: .current)
     }
 
-    private func completeCapture(using mode: QuickCaptureMode, copyAfter: DispatchTime? = nil) {
+    private func completeCapture(using mode: QuickCaptureMode, verifyClipboardAfter: DispatchTimeInterval? = nil) {
         guard !copyInProgress else { return }
         // Snapshot post-processing config before dismissing (view will be torn down)
         let hasEffects = overlayView?.effectsActive ?? false
@@ -726,17 +725,11 @@ extension OverlayWindowController: OverlayViewDelegate {
         }
         copyInProgress = true
         // 复制成功再收起选区。等待期间取消截图时，旧结果不能写入剪贴板。
-        let copyImage = { [weak self] in
-            guard let self, self.sessionGeneration == generation else { return }
-            ImageEncoder.copyToClipboard(image, shouldWrite: { [weak self] in
-                self?.sessionGeneration == generation
-            }, completion: finishCapture)
-        }
-        if let copyAfter, copyAfter > .now() {
-            DispatchQueue.main.asyncAfter(deadline: copyAfter) { copyImage() }
-        } else {
-            copyImage()
-        }
+        ImageEncoder.copyToClipboard(
+            image, verifyAfter: verifyClipboardAfter,
+            shouldWrite: { [weak self] in self?.sessionGeneration == generation },
+            completion: finishCapture
+        )
     }
 
     func overlayViewDidRequestPin() {

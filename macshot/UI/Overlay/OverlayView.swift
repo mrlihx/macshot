@@ -218,15 +218,12 @@ class OverlayView: NSView {
     private var spaceRepositionLast: NSPoint = .zero  // last mouse position when space reposition started
 
     /// Snapshot of `undoStack.count` taken at the start of a fresh click in `selected` state.
-    /// Used by the "double-click to copy" feature to rewind annotations that the first click
-    /// (and any in-progress second click) added before triggering the confirm path.
+    /// Used by double-click to copy to undo any annotation added by the first click.
     private var doubleClickUndoBaseline: Int?
     /// Short-lived marker for the Text tool case where the first click opens an empty editor.
     private var textToolDoubleClickCopyDeadline: TimeInterval = 0
-    /// Second click of a possible double-click-to-copy, decided on mouse-up:
-    /// with trackpad tap-to-click, dragging starts with a double tap, so a
-    /// drag that begins with clickCount 2 is still a drag (#467).
-    private var pendingDoubleClickCopy: (event: NSEvent, point: NSPoint)?
+    /// 双击已在按下时确认，剩余的拖动和松手事件不再操作选区。
+    private var consumedDoubleClickPress = false
     /// Timestamp of the last mouse-up (selection, annotation or move drag).
     private var lastMouseUpAt: TimeInterval = -.infinity
     /// Some apps post ⌘C right after any mouse drag to "copy the selection".
@@ -6070,9 +6067,7 @@ class OverlayView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         if isRecognizingText { return }
-        // A second click whose mouse-up never arrived (window ordered out
-        // mid-press) must not turn the next press into a copy.
-        pendingDoubleClickCopy = nil
+        consumedDoubleClickPress = false
         let point = convert(event.locationInWindow, from: nil)
         justDismissedTextEditor = false  // reset per click; set below if we commit one
 
@@ -6226,10 +6221,7 @@ class OverlayView: NSView {
             commitTextFieldIfNeeded()
         }
 
-        // Double-click to copy: when the setting is on, two fast clicks inside the
-        // selection confirm the capture. Annotations the first click added (and any
-        // in-progress second-click annotation) are rewound first via the undo stack
-        // so the copied image looks like nothing was drawn during the double-click.
+        // 双击确认会撤销第一下误加的标注，再复制截图。
         if state == .selected
             && isDoubleClickToCopyEnabled
             && handleDoubleClickToCopy(event: event, at: point)
@@ -6348,12 +6340,8 @@ class OverlayView: NSView {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        if isRecognizingText { return }
+        guard !isRecognizingText, !consumedDoubleClickPress else { return }
         let point = convert(event.locationInWindow, from: nil)
-        if let pending = pendingDoubleClickCopy {
-            guard hypot(point.x - pending.point.x, point.y - pending.point.y) > 3 else { return }
-            convertPendingDoubleClickToDrag(pending)
-        }
 
         // Cancel long-press timer if the user moved more than 3px (they're drawing, not selecting)
         if longPressTimer != nil {
@@ -7017,9 +7005,8 @@ class OverlayView: NSView {
     override func mouseUp(with event: NSEvent) {
         if isRecognizingText { return }
         lastMouseUpAt = event.timestamp
-        if pendingDoubleClickCopy != nil {
-            pendingDoubleClickCopy = nil
-            completeDoubleClickCopy()
+        if consumedDoubleClickPress {
+            consumedDoubleClickPress = false
             return
         }
         spaceRepositioning = false
@@ -7208,13 +7195,17 @@ class OverlayView: NSView {
                 commitTextFieldIfNeeded()
                 doubleClickUndoBaseline = undoStack.count
             }
-            if !pointIsInSelection(point) {
-                doubleClickUndoBaseline = nil
-                textToolDoubleClickCopyDeadline = 0
-            }
-            // 选区内外都等第二次松开后再复制，避免按键尚未释放就切回原窗口。
             currentAnnotation = nil
-            pendingDoubleClickCopy = (event, point)
+            consumedDoubleClickPress = true
+            if pointIsInSelection(point), let baseline = doubleClickUndoBaseline {
+                while undoStack.count > baseline { undo() }
+            }
+            doubleClickUndoBaseline = nil
+            textToolDoubleClickCopyDeadline = 0
+            cachedCompositedImage = nil
+            cachedAnnotationLayer = nil
+            // 第二下按下就复制，抢在划词工具读取旧剪贴板之前。
+            overlayDelegate?.overlayViewDidDoubleClickToCopy()
             return true
         }
 
@@ -7236,35 +7227,6 @@ class OverlayView: NSView {
             textToolDoubleClickCopyDeadline = 0
         }
         return false
-    }
-
-    /// The second click ended without moving: rewind what the first click
-    /// drew and copy.
-    private func completeDoubleClickCopy() {
-        // Rewind the undo stack to the baseline captured on the first click,
-        // popping the annotation(s) the first click finished.
-        if let baseline = doubleClickUndoBaseline {
-            while undoStack.count > baseline { undo() }
-        }
-        doubleClickUndoBaseline = nil
-        textToolDoubleClickCopyDeadline = 0
-        // Clear caches so the confirm renders without the popped annotations.
-        cachedCompositedImage = nil
-        cachedAnnotationLayer = nil
-        overlayDelegate?.overlayViewDidDoubleClickToCopy()
-    }
-
-    /// The second click moved: replay it as an ordinary single click so the
-    /// current tool starts drawing at the press point.
-    private func convertPendingDoubleClickToDrag(_ pending: (event: NSEvent, point: NSPoint)) {
-        pendingDoubleClickCopy = nil
-        textToolDoubleClickCopyDeadline = 0
-        let down = pending.event
-        guard let single = NSEvent.mouseEvent(
-            with: .leftMouseDown, location: down.locationInWindow, modifierFlags: down.modifierFlags,
-            timestamp: down.timestamp, windowNumber: down.windowNumber, context: nil,
-            eventNumber: down.eventNumber, clickCount: 1, pressure: down.pressure) else { return }
-        mouseDown(with: single)
     }
 
     private var isDoubleClickToCopyEnabled: Bool {
@@ -11043,7 +11005,7 @@ class OverlayView: NSView {
         autoScrollCaptureMode = false
         autoConfirmMode = false
         isRecognizingText = false
-        pendingDoubleClickCopy = nil
+        consumedDoubleClickPress = false
         lastMouseUpAt = -.infinity
         needsDisplay = true
     }
